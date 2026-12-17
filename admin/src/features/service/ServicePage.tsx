@@ -784,6 +784,27 @@ export function ServicePage() {
                     Direct Field Technician Visit
                   </span>
                 </div>
+                {/* Written by the backend booking trigger; absent until Cloud Functions are deployed. */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginTop: 6 }}>
+                  <span>Nearby Dealer:</span>
+                  <span style={{ fontSize: 12, fontWeight: 600, textAlign: 'right' }}>
+                    {!selectedBooking.dealerAssignment
+                      ? 'Not evaluated (backend trigger has not run)'
+                      : selectedBooking.dealerAssignment.status === 'no_match'
+                      ? 'No approved dealer matched this PIN/zone'
+                      : `${selectedBooking.dealerAssignment.dealerId} (by ${selectedBooking.dealerAssignment.matchedBy}${
+                          typeof selectedBooking.dealerAssignment.distanceKm === 'number'
+                            ? `, ${selectedBooking.dealerAssignment.distanceKm} km`
+                            : ''
+                        })`}
+                    {selectedBooking.dealerSms && (
+                      <div className="text-secondary" style={{ fontWeight: 500 }}>
+                        Dealer SMS: {selectedBooking.dealerSms.status.replace(/_/g, ' ')}
+                        {selectedBooking.dealerSms.reason ? ` (${selectedBooking.dealerSms.reason.replace(/_/g, ' ')})` : ''}
+                      </div>
+                    )}
+                  </span>
+                </div>
               </div>
 
               {/* Status Stepper */}

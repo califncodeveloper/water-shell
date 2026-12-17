@@ -18,6 +18,8 @@ import {
   Menu,
   X,
   LogOut,
+  Upload,
+  MessageSquare,
 } from 'lucide-react';
 import { AquaPureLogo } from './AquaPureLogo';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -31,6 +33,8 @@ const NAV_ITEMS = [
   { to: '/delivery-zones', icon: Truck, label: 'Delivery & Zones' },
   { to: '/accounts', icon: Users, label: 'Customers & Dealers' },
   { to: '/service', icon: Wrench, label: 'Service Desk' },
+  { to: '/customer-import', icon: Upload, label: 'Customer Import' },
+  { to: '/sms-reminders', icon: MessageSquare, label: 'SMS Reminders' },
   { to: '/reports', icon: BarChart3, label: 'Reports & Analytics' },
 ];
 

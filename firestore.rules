@@ -31,6 +31,24 @@ service cloud.firestore {
       );
     }
 
+    // Stricter admin check for customer PII / SMS data and for granting the admin role.
+    // isAdmin() also accepts an UNVERIFIED @aquapure.com token email (anyone can register one);
+    // this variant requires a custom claim, a verified domain email, or an existing admin profile.
+    function isTrustedAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.role == 'admin' ||
+        (
+          request.auth.token.get('email_verified', false) == true &&
+          request.auth.token.get('email', null) is string &&
+          request.auth.token.email.matches('^[a-zA-Z0-9._%+-]+@aquapure[.]com$')
+        ) ||
+        (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        )
+      );
+    }
+
     // ─────────────────────────────────────────────
     // Users Collection
     // ─────────────────────────────────────────────
@@ -47,7 +65,10 @@ service cloud.firestore {
       // - Must match caller's auth UID
       // - Non-admin cannot assign role == 'admin'
       // - Allowed roles for self-registration: 'customer' or 'dealer' with dealerStatus == 'pending'
-      allow create: if isAdmin() || (
+      allow create: if (
+        isAdmin() &&
+        (request.resource.data.get('role', '') != 'admin' || isTrustedAdmin())
+      ) || (
         isOwner(userId) &&
         (!('uid' in request.resource.data) || request.resource.data.uid == userId) &&
         (
@@ -60,7 +81,14 @@ service cloud.firestore {
       // - Admins can update any field (including role, dealer approval, location coordinates, active status)
       // - Regular users can update their profile fields (name, phone, addresses, etc.)
       // - Regular users CANNOT escalate their role, approve dealer status, change active status, or change uid
-      allow update: if isAdmin() || (
+      allow update: if (
+        isAdmin() &&
+        (
+          request.resource.data.get('role', '') != 'admin' ||
+          resource.data.get('role', '') == 'admin' ||
+          isTrustedAdmin()
+        )
+      ) || (
         isOwner(userId) &&
         (
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']) ||
@@ -172,7 +200,10 @@ service cloud.firestore {
         )) &&
         (!('address' in request.resource.data) || request.resource.data.address is map) &&
         (!('deliveryZone' in request.resource.data) || request.resource.data.deliveryZone is string) &&
-        (!('baseOrigin' in request.resource.data) || request.resource.data.baseOrigin is string);
+        (!('baseOrigin' in request.resource.data) || request.resource.data.baseOrigin is string) &&
+        // Dealer assignment and SMS state are written only by the backend trigger.
+        !('dealerAssignment' in request.resource.data) &&
+        !('dealerSms' in request.resource.data);
 
       // Booking Updates:
       // - Admins can advance status or manage tickets
@@ -182,10 +213,43 @@ service cloud.firestore {
         resource.data.status == 'requested' &&
         request.resource.data.status == 'cancelled' &&
         request.resource.data.userId == resource.data.userId &&
-        (!('serviceType' in resource.data) || request.resource.data.serviceType == resource.data.serviceType)
+        (!('serviceType' in resource.data) || request.resource.data.serviceType == resource.data.serviceType) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['dealerAssignment', 'dealerSms'])
       );
 
       allow delete: if isAdmin();
+    }
+
+    // ─────────────────────────────────────────────
+    // Legacy (imported) customers — admin-only PII, separate from Firebase Auth users
+    // ─────────────────────────────────────────────
+    match /legacy_customers/{customerId} {
+      allow read, delete: if isTrustedAdmin();
+      allow create, update: if isTrustedAdmin() &&
+        request.resource.data.name is string && request.resource.data.name.size() > 0 &&
+        request.resource.data.phone is string &&
+        request.resource.data.smsConsent is bool &&
+        request.resource.data.smsOptOut is bool;
+    }
+
+    // ─────────────────────────────────────────────
+    // SMS reminders — admin manages state; backend advances due dates
+    // ─────────────────────────────────────────────
+    match /sms_reminders/{reminderId} {
+      allow read: if isTrustedAdmin();
+      allow create, update: if isTrustedAdmin() &&
+        request.resource.data.status in ['active', 'paused', 'cancelled'] &&
+        request.resource.data.type in ['filter_change', 'annual_service'] &&
+        request.resource.data.subjectType in ['legacy_customer', 'user'];
+      allow delete: if false;
+    }
+
+    // ─────────────────────────────────────────────
+    // SMS outbox — written only by the backend (Admin SDK), so no client can mark a message "sent"
+    // ─────────────────────────────────────────────
+    match /sms_outbox/{messageId} {
+      allow read: if isTrustedAdmin();
+      allow write: if false;
     }
 
     // ─────────────────────────────────────────────

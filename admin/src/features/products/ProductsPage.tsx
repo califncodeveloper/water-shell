@@ -31,6 +31,7 @@ import {
 } from 'firebase/firestore';
 import { SEED_PRODUCTS, CATEGORY_DEFINITIONS } from '../../data/seedProducts';
 import type { Product } from '../../types';
+import { useDueStockSchedules } from '../../services/useDueStockSchedules';
 import './ProductsPage.css';
 
 /* ---------- Helpers ---------- */
@@ -81,6 +82,8 @@ export function ProductsPage() {
   const [actionInProgress, setActionInProgress] = useState(false);
 
   const searchRef = useRef<HTMLInputElement>(null);
+  // Keep stored stock in step with due scheduled changes (the scheduled function does the same when this page is closed).
+  useDueStockSchedules(products);
 
   // Real-Time Firestore Subscription
   useEffect(() => {

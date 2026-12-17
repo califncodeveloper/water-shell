@@ -14,6 +14,8 @@ import { ServicePage } from './features/service/ServicePage';
 import { ReportsPage } from './features/reports/ReportsPage';
 import { DeliveryZonesPage } from './features/delivery/DeliveryZonesPage';
 import { LoginPage } from './features/auth/LoginPage';
+import { CustomerImportPage } from './features/customers/CustomerImportPage';
+import { SmsRemindersPage } from './features/sms/SmsRemindersPage';
 import { SmoothScrollProvider } from './components/SmoothScrollProvider';
 import './features/auth/LoginPage.css';
 import './index.css';
@@ -55,6 +57,8 @@ function ProtectedRoutes() {
         <Route path="accounts" element={<AccountsPage />} />
         <Route path="dealers" element={<DealersPage />} />
         <Route path="service" element={<ServicePage />} />
+        <Route path="customer-import" element={<CustomerImportPage />} />
+        <Route path="sms-reminders" element={<SmsRemindersPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

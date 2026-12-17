@@ -328,6 +328,44 @@ This script:
 2. Creates or updates the user's document in Firestore (`users/{uid}`) with `{ role: 'admin' }`.
 3. Displays a success confirmation with login credentials for the admin dashboard.
 
+> **Trusted admin for customer PII / SMS.** The newer collections (`legacy_customers`, `sms_reminders`, `sms_outbox`) and granting `role: 'admin'` require `isTrustedAdmin()`: an `admin` custom claim, a **verified** `@aquapure.com` email, or an existing `users/{uid}.role == 'admin'` profile (as written by `create-admin.mjs`). An unverified `@aquapure.com` sign-up is not enough.
+
+---
+
+## 📦 Scheduled Stock, SMS Reminders & Customer Import
+
+### Scheduled stock changes (Admin → Inventory → *Schedule*)
+- A schedule is a signed unit change (e.g. `+40` arriving tomorrow 9:00) stored on the product document in `stockSchedules`. You can edit, reschedule or cancel it until it becomes due.
+- Before its effective time the units are **not** counted as available. After it, the catalog, product detail, cart and checkout (`mobile/src/services/stockSchedule.ts`), the Razorpay backend validation (`functions/services/stockSchedule.js`) and the admin (`admin/src/services/stockSchedule.ts`) all derive the same effective stock using the existing thresholds (0 = out of stock, 1–15 = limited).
+- The Inventory and Products screens write due schedules into `stock`/`stockStatus` (in a transaction) when they load or refresh, and while open they refresh at the next due time.
+- An immediate stock edit supersedes any schedule that is already due but not yet written (the admin typed over the displayed effective value), so a stale schedule cannot add on top of a newer manual count. Future schedules still apply when due.
+- **Server-side application:** the scheduled job (see *Cloud scheduler* below) writes due schedules into `stock`/`stockStatus` in a per-product transaction. Products carry an index field `nextStockScheduleAt` (earliest pending effective time, ISO string or `null`, maintained by the admin screens and the job) so the job queries only `nextStockScheduleAt <= now`. Cancelled/rescheduled schedules are re-read inside the transaction, so a stale schedule cannot overwrite a newer edit; the job re-checks and repairs a stale index. Products saved before this change are picked up the first time an admin screen loads them (it writes the index). Timing is ~15 minutes granular, not exact.
+- Backend checkout validation now reads stock from the live Firestore product (pricing source unchanged). Cash-on-delivery orders are written directly by the app and still have **no backend stock validation** (pre-existing limitation).
+
+### SMS (TextBee or MSG91, server-side only)
+- **Exactly one provider is used, chosen by `SMS_PROVIDER=textbee|msg91`** in `functions/.env` (non-secret). If it is unset/unknown, or the chosen provider lacks its settings, nothing is sent and messages stay in `sms_outbox` as `not_configured` (deliverable later). There is **never an automatic fallback** to the other provider, including after errors or timeouts. Credentials of the unused provider are not required to deploy or run. **Existing TextBee setups must now also set `SMS_PROVIDER=textbee`.** Bookings, stock and import never depend on SMS.
+- **TextBee:** secrets `TEXTBEE_API_KEY`, `TEXTBEE_DEVICE_ID`. Free-form text.
+- **MSG91 (Flow API, `POST https://api.msg91.com/api/v5/flow/`, header `authkey`):** requires an MSG91 account, an Authkey, and **DLT-approved templates** each registered as an MSG91 Flow. Secret: `MSG91_AUTHKEY`. Non-secret `.env`: `MSG91_FLOW_ID_FILTER_REMINDER`, `MSG91_FLOW_ID_ANNUAL_SERVICE`, `MSG91_FLOW_ID_DEALER_ALERT`, optional `MSG91_SENDER_ID`. Free-form text cannot be sent; the app fills template variables `VAR1`/`VAR2` (max 2, each cut to 40 characters). Register templates so the wording matches, with the variable not as the last word, e.g.:
+  - Filter reminder: `Water Shell: your filter change is due on ##VAR1##. Please book a service in the app.` (VAR1 = due date)
+  - Annual service: `Water Shell: your annual service is due on ##VAR1##. Please book a service in the app.` (VAR1 = due date)
+  - Dealer alert: `Water Shell: new service request ##VAR1## for PIN/slot ##VAR2##. Please check the dealer app.` (VAR1 = "REF Service", VAR2 = "PIN, preferred slot")
+  Template wording is the client's to finalise with MSG91/DLT; the MSG91 request shape was taken from MSG91's documentation and has **not** been confirmed with a live call.
+- **Secrets:** deployed with `firebase functions:secrets:set <NAME>` for the selected provider only; bound at deploy time to every function that sends (`processScheduledWork`, `processSmsQueue`, `onServiceBookingCreated`). Local emulator: `functions/.secret.local` (git-ignored). Never put secrets in `functions/.env` (it is uploaded on deploy), the mobile app, Vite env, Firestore customer data or source control.
+- Status values: `queued`, `not_configured`, `sending`, `sent` (the selected provider explicitly accepted the message; this is **not** a handset delivery receipt), and `failed` (up to 3 attempts; timeouts are not auto-retried to avoid duplicates). Each message's document id is its idempotency key.
+- **Reminders:** sponge/filter change every 3 months (anchor: latest of last filter change or installation date) and annual service every 12 months (anchor: latest of last completed service or installation date). There are no guessed dates. A reminder exists only with a recorded anchor date **and** explicit SMS consent, and consent/opt-out is re-checked at send time. Admins can pause, resume, cancel or record an opt-out under **Admin → SMS Reminders**.
+- Completing a service booking re-anchors the app customer's reminders (`onServiceBookingUpdated`). App customers only get reminders if `users/{uid}.smsConsent == true`. **The mobile app has no consent-capture screen yet**, so in practice reminders currently come from imported customers.
+- **Dealer alert:** `onServiceBookingCreated` matches a real approved, active dealer by the booking's PIN, then its zone (distance is used only when both sides already have coordinates). It records `dealerAssignment` and `dealerSms` on the booking (shown in the Service Desk) and queues an SMS without the customer's name, phone or address. No match is recorded as `no_match`.
+- Reminders that can never send (no consent, opted out, invalid phone/dates) are parked as `blocked` so they are not re-read every run.
+- **Cloud scheduler:** one scheduled function, `processScheduledWork`, runs every 15 minutes (`*/15 * * * *`, Asia/Kolkata, one instance). Each run (bounded by item count and ~5 minutes) (1) queues due consented reminders, (2) sends/retries eligible outbox messages via the selected provider, (3) applies due stock schedules. Steps are isolated; duplicate/overlapping runs are safe (transactions and per-message claims). **Polling means work may be up to ~15 minutes late; it is not exact-time.** Without provider config the run still queues reminders and keeps them `not_configured`. The admin **Run due reminders & retry SMS** button still works.
+- **Billing/cost:** Cloud Scheduler and Cloud Functions deployment require the Firebase **Blaze** plan. Not enabled and **not deployed** by this change. An idle job runs ~2,880 times/month with a handful of Firestore reads per run (roughly 14,000+ reads/month before any real work), plus function invocations and secret access, which may exceed free allowances. Check current Google Cloud/Firebase pricing, review usage and cost under Firebase console → Usage and billing, and set a budget alert in Google Cloud Billing before deploying.
+- Limitations: reminders may send at any hour (no quiet hours); SMS "Sent" is provider acceptance, not handset delivery; deploy the indexes in `firestore.indexes.json` and the functions before relying on any of this.
+- All of the above requires the Cloud Functions to be deployed. Deploy the new `sms_reminders` composite index from `firestore.indexes.json`.
+
+### Previous-customer CSV import (Admin → Customer Import)
+- Columns: `name, phone, email, address, city, pincode, installation_date, last_filter_change_date, last_service_date, sms_consent` (name and phone are required; dates as `YYYY-MM-DD`, `DD-MM-YYYY` or `DD/MM/YYYY`; `sms_consent` must be `yes` for consent, and blank means no).
+- The preview shows row-level errors (line and column only, never cell values), duplicate phones within the file (skipped), and which rows qualify for reminders. The summary reports imported, updated, skipped and invalid counts.
+- Records go to `legacy_customers` (no Firebase Auth accounts are created). Re-importing the same phone updates the record and never clears an existing opt-out.
+
 ---
 
 ## 📦 Catalog & Database Management
@@ -361,6 +399,9 @@ Database security is enforced at the database level in `firestore.rules`:
 - **Service Bookings (`/service_bookings/{bookingId}`)**:
   - Users can create bookings and view their own tickets.
   - Status updates and technician assignments restricted to administrators.
+  - `dealerAssignment` / `dealerSms` can only be written by the backend trigger.
+- **Legacy customers / SMS reminders (`/legacy_customers`, `/sms_reminders`)**: trusted admins only (`isTrustedAdmin()`).
+- **SMS outbox (`/sms_outbox`)**: trusted admins can read it; no client can write, so only the backend can mark a message as sent.
 
 ---
 
@@ -376,6 +417,7 @@ npm test
 npm run test:payment      # Razorpay payment & signature verification tests
 npm run test:email        # Customer & dealer transactional email tests
 npm run test:functions    # Serverless pricing & function logic tests
+npm run test:sms-stock    # Stock schedules, SMS reminders/outbox, dealer matching, CSV import (offline)
 
 # Typecheck the mobile TypeScript codebase
 npm run typecheck:mobile

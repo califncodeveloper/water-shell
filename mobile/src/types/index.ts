@@ -80,6 +80,17 @@ export interface ProductSpecification {
   value: string;
 }
 
+export interface StockSchedule {
+  id: string;
+  /** Signed whole units added to `stock` once effective. */
+  delta: number;
+  /** ISO-8601 time the change takes effect. */
+  effectiveAt: string;
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -95,6 +106,8 @@ export interface Product {
   stock?: number;
   specifications: ProductSpecification[];
   stockStatus: 'in_stock' | 'out_of_stock' | 'limited';
+  /** Pending scheduled stock changes (admin-managed; derived on read, applied by the admin screens and the scheduled function). */
+  stockSchedules?: StockSchedule[];
   active: boolean;
   imageSearchQuery?: string;
   imageNote?: string;

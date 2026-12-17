@@ -18,6 +18,8 @@
 require('dotenv').config();
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { onDocumentCreated, onDocumentUpdated } = require('firebase-functions/v2/firestore');
+const { onSchedule } = require('firebase-functions/v2/scheduler');
+const { defineSecret } = require('firebase-functions/params');
 const admin = require('firebase-admin');
 const crypto = require('crypto');
 const Razorpay = require('razorpay');
@@ -28,6 +30,10 @@ const {
   sendPushNotificationForOrder,
   NOTIFICATION_STAGES,
 } = require('./services/pushNotificationService');
+const { withEffectiveStock } = require('./services/stockSchedule');
+const smsJobs = require('./services/smsJobs');
+const scheduledJobs = require('./services/scheduledJobs');
+const { getSmsConfig, secretNamesFor } = require('./services/smsProvider');
 
 // Initialize Firebase Admin SDK
 if (admin.apps.length === 0) {
@@ -522,26 +528,26 @@ async function calculateAuthoritativePricing(clientItems, isDealer = false) {
       throw new Error('Invalid item: missing productId.');
     }
 
-    let product = catalogMap.get(item.productId);
-
-    // If not in memory, try fetching from Firestore 'products' collection
-    if (!product) {
-      try {
-        const prodSnap = await db.collection('products').doc(item.productId).get();
-        if (prodSnap.exists) {
-          product = prodSnap.data();
-          product.id = prodSnap.id;
-        }
-      } catch (e) {
-        console.warn(`[Cloud Functions] Firestore product fetch notice for ${item.productId}:`, e.message);
+    // Live Firestore document is the stock authority (admin edits + due scheduled changes).
+    let liveProduct = null;
+    try {
+      const prodSnap = await db.collection('products').doc(item.productId).get();
+      if (prodSnap.exists) {
+        liveProduct = { ...prodSnap.data(), id: prodSnap.id };
       }
+    } catch (e) {
+      console.warn(`[Cloud Functions] Firestore product fetch notice for ${item.productId}:`, e.message);
     }
+
+    // Pricing source is unchanged: bundled catalog first, Firestore for products not in it.
+    const product = catalogMap.get(item.productId) || liveProduct;
 
     if (!product) {
       throw new Error(`Product not found: ${item.productId}`);
     }
 
-    if (product.stockStatus === 'out_of_stock') {
+    const stockSource = liveProduct ? withEffectiveStock(liveProduct) : product;
+    if (stockSource.stockStatus === 'out_of_stock' || stockSource.active === false) {
       throw new Error(`Product "${product.name}" is currently out of stock.`);
     }
 
@@ -1043,3 +1049,80 @@ exports.onOrderStatusUpdated = onDocumentUpdated('orders/{orderId}', async (even
 });
 
 
+// ─────────────────────────────────────────────────────────────
+// SMS provider secrets
+// Exactly one provider is selected by SMS_PROVIDER (functions/.env, read at deploy and at runtime).
+// Only that provider's secrets are bound, so the unused provider's credentials are not needed to deploy.
+// If SMS_PROVIDER is unset nothing is bound and SMS stays `not_configured`.
+// ─────────────────────────────────────────────────────────────
+const smsSecrets = secretNamesFor(process.env.SMS_PROVIDER).map((name) => defineSecret(name));
+
+// ─────────────────────────────────────────────────────────────
+// 10. SMS QUEUE & REMINDERS (admin "run now"; the scheduled job below does the same every 15 minutes)
+// ─────────────────────────────────────────────────────────────
+exports.processSmsQueue = onCall({ cors: true, secrets: smsSecrets }, async (request) => {
+  if (!(await smsJobs.isTrustedAdminRequest(db, request.auth))) {
+    throw new HttpsError('permission-denied', 'Administrator access required.');
+  }
+  try {
+    const reminders = await smsJobs.processDueReminders(db);
+    const outbox = await smsJobs.processOutbox(db);
+    const { provider, configured } = getSmsConfig(); // never the credentials themselves
+    return { success: true, reminders, outbox, sms: { provider, configured } };
+  } catch (err) {
+    console.error('[SMS] processSmsQueue failed:', err.message);
+    throw new HttpsError('internal', 'SMS queue processing failed. Check function logs.');
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+// 10b. SCHEDULED JOB (every 15 minutes, Asia/Kolkata)
+// Queues due consented reminders, retries eligible SMS through the selected provider, and applies due
+// stock schedules. Polling: work can be up to ~15 minutes late. Requires a billing-enabled (Blaze) project.
+// maxInstances 1 + transactional claims keep overlapping/duplicate runs safe.
+// ─────────────────────────────────────────────────────────────
+exports.processScheduledWork = onSchedule(
+  {
+    schedule: '*/15 * * * *',
+    timeZone: 'Asia/Kolkata',
+    timeoutSeconds: 540,
+    maxInstances: 1,
+    retryCount: 0,
+    secrets: smsSecrets,
+  },
+  async () => {
+    const summary = await scheduledJobs.runScheduledWork(db);
+    const { provider, configured } = getSmsConfig();
+    console.log('[Scheduler] run complete', JSON.stringify({ provider, configured, ...summary }));
+  }
+);
+
+// ─────────────────────────────────────────────────────────────
+// 11. FIRESTORE TRIGGER: DEALER SMS ON SERVICE BOOKING
+// The booking is already saved; matching/SMS failures are recorded, never surfaced to the customer.
+// ─────────────────────────────────────────────────────────────
+exports.onServiceBookingCreated = onDocumentCreated(
+  { document: 'service_bookings/{bookingId}', secrets: smsSecrets },
+  async (event) => {
+    const bookingId = event.params.bookingId;
+    try {
+      await smsJobs.handleBookingCreated(db, bookingId);
+    } catch (err) {
+      console.warn(`[SMS] Dealer assignment/SMS failed for booking ${bookingId}:`, err.message);
+    }
+    return null;
+  }
+);
+
+// ─────────────────────────────────────────────────────────────
+// 12. FIRESTORE TRIGGER: RE-ANCHOR REMINDERS ON SERVICE COMPLETION (sends nothing, needs no secrets)
+// ─────────────────────────────────────────────────────────────
+exports.onServiceBookingUpdated = onDocumentUpdated('service_bookings/{bookingId}', async (event) => {
+  const bookingId = event.params.bookingId;
+  try {
+    await smsJobs.handleBookingCompleted(db, bookingId, event.data?.before?.data(), event.data?.after?.data());
+  } catch (err) {
+    console.warn(`[SMS] Reminder re-anchor failed for booking ${bookingId}:`, err.message);
+  }
+  return null;
+});

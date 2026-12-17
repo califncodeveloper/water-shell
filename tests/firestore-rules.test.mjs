@@ -1034,4 +1034,76 @@ describe('AquaPure Firestore Security Rules', () => {
       await assertSucceeds(db.collection('orders').get());
     });
   });
+
+  // ═══════════════════════════════════════════════
+  // LEGACY CUSTOMERS, SMS REMINDERS & OUTBOX (trusted admin only)
+  // ═══════════════════════════════════════════════
+  describe('Legacy customers & SMS collections', () => {
+    const legacy = { name: 'Imported', phone: '+919876543210', smsConsent: true, smsOptOut: false, source: 'csv_import' };
+    const reminder = { subjectType: 'legacy_customer', subjectId: 'lc_1', type: 'filter_change', status: 'active', anchorDate: '2026-06-01', nextDueDate: '2026-09-01' };
+
+    before(async () => {
+      await testEnv.clearFirestore();
+      await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        const db = ctx.firestore();
+        await db.doc('users/admin-uid').set({ uid: 'admin-uid', role: 'admin' });
+        await db.doc('users/customer-1').set({ uid: 'customer-1', role: 'customer' });
+        await db.doc('legacy_customers/lc_1').set(legacy);
+        await db.doc('sms_reminders/legacy_customer_lc_1_filter_change').set(reminder);
+        await db.doc('sms_outbox/m1').set({ status: 'queued', to: '+919876543210' });
+      });
+    });
+
+    it('PASS: admin (profile role) can read and write legacy customers', async () => {
+      const db = authedDb('admin-uid');
+      await assertSucceeds(db.doc('legacy_customers/lc_1').get());
+      await assertSucceeds(db.doc('legacy_customers/lc_2').set({ ...legacy, phone: '+919876543211' }));
+    });
+
+    it('PASS: verified @aquapure.com email can read legacy customers', async () => {
+      const db = authedDb('staff-verified', { email: 'staff@aquapure.com', email_verified: true });
+      await assertSucceeds(db.doc('legacy_customers/lc_1').get());
+    });
+
+    it('FAIL: unverified @aquapure.com email cannot read legacy customer PII', async () => {
+      const db = authedDb('staff-unverified', { email: 'attacker@aquapure.com', email_verified: false });
+      await assertFails(db.doc('legacy_customers/lc_1').get());
+      await assertFails(db.collection('sms_outbox').get());
+    });
+
+    it('FAIL: unverified @aquapure.com email cannot grant itself the admin role', async () => {
+      const db = authedDb('staff-unverified', { email: 'attacker@aquapure.com', email_verified: false });
+      await assertFails(db.doc('users/staff-unverified').set({ uid: 'staff-unverified', role: 'admin' }));
+    });
+
+    it('FAIL: customers cannot read or write legacy customers, reminders or outbox', async () => {
+      const db = authedDb('customer-1');
+      await assertFails(db.doc('legacy_customers/lc_1').get());
+      await assertFails(db.doc('legacy_customers/lc_9').set(legacy));
+      await assertFails(db.doc('sms_reminders/legacy_customer_lc_1_filter_change').get());
+      await assertFails(db.doc('sms_outbox/m1').get());
+    });
+
+    it('PASS: admin can pause a reminder; FAIL: invalid status', async () => {
+      const db = authedDb('admin-uid');
+      const ref = db.doc('sms_reminders/legacy_customer_lc_1_filter_change');
+      await assertSucceeds(ref.update({ status: 'paused' }));
+      await assertFails(ref.update({ status: 'sent' }));
+    });
+
+    it('FAIL: no client (even admin) can write the SMS outbox or mark a message sent', async () => {
+      const db = authedDb('admin-uid');
+      await assertSucceeds(db.doc('sms_outbox/m1').get());
+      await assertFails(db.doc('sms_outbox/m1').update({ status: 'sent' }));
+      await assertFails(db.doc('sms_outbox/m2').set({ status: 'sent' }));
+    });
+
+    it('FAIL: customer cannot pre-set dealer assignment/SMS state on a booking', async () => {
+      const db = authedDb('customer-1');
+      await assertFails(db.collection('service_bookings').add({
+        userId: 'customer-1', status: 'requested', serviceType: 'leakage',
+        dealerSms: { status: 'sent' },
+      }));
+    });
+  });
 });

@@ -3,6 +3,9 @@
  * Mirrors mobile types for admin panel use.
  */
 
+import type { StockSchedule } from '../services/stockSchedule';
+export type { StockSchedule };
+
 export type UserRole = 'customer' | 'dealer' | 'admin';
 export type DealerStatus = 'pending' | 'approved' | 'rejected';
 
@@ -80,6 +83,10 @@ export interface Product {
   stock?: number;
   specifications: { label: string; value: string }[];
   stockStatus: 'in_stock' | 'out_of_stock' | 'limited';
+  /** Pending scheduled stock changes (admin-managed; derived on read, applied by the admin screens and the scheduled function). */
+  stockSchedules?: StockSchedule[];
+  /** Earliest pending schedule time (ISO) or null; lets the scheduled function query due work. */
+  nextStockScheduleAt?: string | null;
   active: boolean;
   imageSearchQuery?: string;
   imageNote?: string;
@@ -181,6 +188,73 @@ export interface ServiceBooking {
   assignedTechnician?: string;
   diagnosticNotes?: string;
   status: ServiceStatus;
+  /** Written only by the backend booking trigger. */
+  dealerAssignment?: {
+    status: 'assigned' | 'no_match';
+    dealerId?: string;
+    matchedBy?: 'pincode' | 'zone';
+    distanceKm?: number;
+    reason?: string;
+    evaluatedAt: string;
+  };
+  dealerSms?: { status: SmsStatus | 'skipped'; outboxId?: string; reason?: string; updatedAt: string };
   createdAt: string;
   updatedAt: string;
+}
+
+// ─── Legacy customers & SMS ──────────────────────────────────
+
+/** Imported pre-app customer; stored separately from Firebase Auth users. */
+export interface LegacyCustomer {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  address?: string;
+  city?: string;
+  pincode?: string;
+  installationDate?: string;
+  lastFilterChangeDate?: string;
+  lastServiceDate?: string;
+  smsConsent: boolean;
+  smsOptOut: boolean;
+  source: 'csv_import';
+  importBatchId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SmsStatus = 'queued' | 'not_configured' | 'sending' | 'sent' | 'failed';
+
+export interface SmsReminder {
+  id: string;
+  subjectType: 'legacy_customer' | 'user';
+  subjectId: string;
+  subjectName?: string;
+  type: 'filter_change' | 'annual_service';
+  intervalMonths: number;
+  anchorDate: string;
+  anchorSource: 'installation_date' | 'last_filter_change' | 'last_service_completed';
+  nextDueDate: string;
+  /** `blocked`: parked by the backend (no consent, opted out, bad phone/dates); an admin resumes it after fixing the data. */
+  status: 'active' | 'paused' | 'cancelled' | 'blocked';
+  lastQueuedDueDate?: string;
+  lastSkipReason?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SmsOutboxMessage {
+  id: string;
+  kind: 'filter_change_reminder' | 'annual_service_reminder' | 'dealer_booking_alert';
+  to: string;
+  status: SmsStatus;
+  attempts: number;
+  retryable?: boolean;
+  lastErrorCode?: string | null;
+  providerMessageId?: string | null;
+  refs?: { reminderId?: string; bookingId?: string; dealerId?: string; subjectType?: string; subjectId?: string; dueDate?: string };
+  createdAt: string;
+  updatedAt: string;
+  sentAt?: string;
 }

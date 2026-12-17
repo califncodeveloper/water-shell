@@ -12,11 +12,47 @@ import {
   Minus,
   Save,
   Radio,
+  CalendarClock,
+  X,
 } from 'lucide-react';
 import { db } from '../../services/firebase';
 import { collection, onSnapshot, doc, updateDoc } from 'firebase/firestore';
-import type { Product } from '../../types';
+import type { Product, StockSchedule } from '../../types';
 import { CATEGORY_DEFINITIONS } from '../../data/seedProducts';
+import { LIMITED_STOCK_THRESHOLD, getEffectiveStock } from '../../services/stockSchedule';
+import { useDueStockSchedules } from '../../services/useDueStockSchedules';
+import {
+  cancelStockSchedule,
+  createStockSchedule,
+  rescheduleStockSchedule,
+  setImmediateStock,
+} from '../../services/stockScheduleService';
+
+interface ScheduleForm {
+  productId: string;
+  productName: string;
+  scheduleId?: string;
+  delta: string;
+  effectiveAt: string;
+  note: string;
+}
+
+/** ISO → value for <input type="datetime-local"> in the admin's local time zone. */
+function toLocalInputValue(iso: string): string {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatScheduleTime(iso: string): string {
+  return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+/** Effective view: due schedules counted, so the table never shows a stale pre-schedule value. */
+function effectiveProduct(p: Product, now: Date): Product {
+  const eff = getEffectiveStock(p, now);
+  return eff.due.length === 0 ? p : { ...p, stock: eff.stock, stockStatus: eff.stockStatus };
+}
 
 export function InventoryPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -27,6 +63,9 @@ export function InventoryPage() {
   const [stockEdits, setStockEdits] = useState<Record<string, number>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [scheduleForm, setScheduleForm] = useState<ScheduleForm | null>(null);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [scheduleBusy, setScheduleBusy] = useState(false);
 
   // Live Firestore subscription
   useEffect(() => {
@@ -46,6 +85,60 @@ export function InventoryPage() {
     return () => unsub();
   }, []);
 
+  const openNewSchedule = (p: Product) => {
+    setScheduleError(null);
+    setScheduleForm({ productId: p.id, productName: p.name, delta: '', effectiveAt: '', note: '' });
+  };
+
+  const openEditSchedule = (p: Product, s: StockSchedule) => {
+    setScheduleError(null);
+    setScheduleForm({
+      productId: p.id,
+      productName: p.name,
+      scheduleId: s.id,
+      delta: String(s.delta),
+      effectiveAt: toLocalInputValue(s.effectiveAt),
+      note: s.note ?? '',
+    });
+  };
+
+  const handleSubmitSchedule = async () => {
+    if (!scheduleForm) return;
+    const delta = Number(scheduleForm.delta);
+    const effectiveAt = scheduleForm.effectiveAt ? new Date(scheduleForm.effectiveAt).toISOString() : '';
+    setScheduleBusy(true);
+    setScheduleError(null);
+    try {
+      const input = { delta, effectiveAt, note: scheduleForm.note };
+      if (scheduleForm.scheduleId) {
+        await rescheduleStockSchedule(scheduleForm.productId, scheduleForm.scheduleId, input);
+      } else {
+        await createStockSchedule(scheduleForm.productId, input);
+      }
+      setSaveNotice(`${scheduleForm.scheduleId ? 'Rescheduled' : 'Scheduled'} stock change for ${scheduleForm.productId}`);
+      setTimeout(() => setSaveNotice(null), 3000);
+      setScheduleForm(null);
+    } catch (err: unknown) {
+      setScheduleError(err instanceof Error ? err.message : 'Could not save the schedule.');
+    } finally {
+      setScheduleBusy(false);
+    }
+  };
+
+  const handleCancelSchedule = async (productId: string, scheduleId: string) => {
+    if (!window.confirm('Cancel this scheduled stock change?')) return;
+    try {
+      await cancelStockSchedule(productId, scheduleId);
+      setSaveNotice(`Cancelled scheduled change for ${productId}`);
+      setTimeout(() => setSaveNotice(null), 3000);
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Could not cancel the schedule.');
+    }
+  };
+
+  // Due schedules are also applied while this screen is open (load/refresh/due-time timer); the scheduled function does it when nobody is here.
+  const now = useDueStockSchedules(products);
+
   const handleStockChange = (id: string, value: number) => {
     setStockEdits((prev) => ({ ...prev, [id]: Math.max(0, value) }));
   };
@@ -56,18 +149,13 @@ export function InventoryPage() {
 
     setSavingId(id);
     try {
-      // Determine stock status based on count
-      let newStatus: Product['stockStatus'] = 'in_stock';
-      if (newStock === 0) newStatus = 'out_of_stock';
-      else if (newStock <= 15) newStatus = 'limited';
+      // Same thresholds as before; due-but-unapplied schedules are superseded by this explicit value.
+      const { supersededCount } = await setImmediateStock(id, newStock);
 
-      await updateDoc(doc(db, 'products', id), {
-        stock: newStock,
-        stockStatus: newStatus,
-        updatedAt: new Date().toISOString(),
-      });
-
-      setSaveNotice(`Updated stock for ${id} to ${newStock} units`);
+      setSaveNotice(
+        `Updated stock for ${id} to ${newStock} units` +
+          (supersededCount > 0 ? ` (${supersededCount} due scheduled change(s) superseded)` : '')
+      );
       setTimeout(() => setSaveNotice(null), 3000);
       setStockEdits((prev) => {
         const next = { ...prev };
@@ -94,8 +182,10 @@ export function InventoryPage() {
     }
   };
 
+  const effectiveProducts = products.map((p) => effectiveProduct(p, now));
+
   // Filtered list
-  const filtered = products.filter((p) => {
+  const filtered = effectiveProducts.filter((p) => {
     const matchesCat =
       categoryFilter === 'all' ||
       p.categoryId === categoryFilter ||
@@ -127,9 +217,9 @@ export function InventoryPage() {
     return matchesCat && matchesSearch && matchesStock;
   });
 
-  const inStockCount = products.filter((p) => p.stockStatus === 'in_stock').length;
-  const limitedCount = products.filter((p) => p.stockStatus === 'limited').length;
-  const outCount = products.filter((p) => p.stockStatus === 'out_of_stock').length;
+  const inStockCount = effectiveProducts.filter((p) => p.stockStatus === 'in_stock').length;
+  const limitedCount = effectiveProducts.filter((p) => p.stockStatus === 'limited').length;
+  const outCount = effectiveProducts.filter((p) => p.stockStatus === 'out_of_stock').length;
 
   return (
     <div style={{ width: '100%', maxWidth: 1600 }}>
@@ -173,6 +263,72 @@ export function InventoryPage() {
           </div>
         )}
       </header>
+
+      {scheduleForm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="schedule-dialog-title"
+          style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}
+        >
+          <div className="card" style={{ width: '100%', maxWidth: 440, padding: 24 }}>
+            <h2 id="schedule-dialog-title" style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>
+              {scheduleForm.scheduleId ? 'Reschedule stock change' : 'Schedule stock change'}
+            </h2>
+            <p className="text-secondary" style={{ fontSize: 13, marginTop: 4 }}>{scheduleForm.productName}</p>
+            <div className="input-group" style={{ marginTop: 12 }}>
+              <label htmlFor="schedule-delta">Units to add (use a negative number to remove)</label>
+              <input
+                id="schedule-delta"
+                type="number"
+                step={1}
+                className="input"
+                value={scheduleForm.delta}
+                onChange={(e) => setScheduleForm({ ...scheduleForm, delta: e.target.value })}
+              />
+            </div>
+            <div className="input-group" style={{ marginTop: 12 }}>
+              <label htmlFor="schedule-at">Effective from</label>
+              <input
+                id="schedule-at"
+                type="datetime-local"
+                className="input"
+                value={scheduleForm.effectiveAt}
+                onChange={(e) => setScheduleForm({ ...scheduleForm, effectiveAt: e.target.value })}
+              />
+            </div>
+            <div className="input-group" style={{ marginTop: 12 }}>
+              <label htmlFor="schedule-note">Note (optional)</label>
+              <input
+                id="schedule-note"
+                type="text"
+                className="input"
+                maxLength={200}
+                value={scheduleForm.note}
+                onChange={(e) => setScheduleForm({ ...scheduleForm, note: e.target.value })}
+              />
+            </div>
+            <p className="text-secondary" style={{ fontSize: 12, marginTop: 12 }}>
+              Units are not shown as available before this time. After it, the catalog, cart and checkout show the new
+              stock when they next read the product. The scheduled function writes it within about 15 minutes once
+              deployed; it is not exact-time.
+            </p>
+            {scheduleError && (
+              <div role="alert" style={{ marginTop: 8, padding: '8px 12px', borderRadius: 8, background: 'var(--color-error-bg)', color: 'var(--color-error)', fontSize: 13 }}>
+                {scheduleError}
+              </div>
+            )}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setScheduleForm(null)} disabled={scheduleBusy}>
+                Close
+              </button>
+              <button type="button" className="btn btn-primary btn-sm" onClick={handleSubmitSchedule} disabled={scheduleBusy}>
+                {scheduleBusy ? 'Saving...' : scheduleForm.scheduleId ? 'Save changes' : 'Schedule'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* KPI Cards */}
       <section
@@ -332,6 +488,7 @@ export function InventoryPage() {
                   <th style={{ padding: '12px 16px' }}>Current Units</th>
                   <th style={{ padding: '12px 16px' }}>Stock Adjustment</th>
                   <th style={{ padding: '12px 16px' }}>Stock Status</th>
+                  <th style={{ padding: '12px 16px' }}>Scheduled Changes</th>
                   <th style={{ padding: '12px 16px', textAlign: 'right' }}>Save Update</th>
                 </tr>
               </thead>
@@ -364,7 +521,7 @@ export function InventoryPage() {
                             color:
                               currentUnits === 0
                                 ? 'var(--color-error)'
-                                : currentUnits <= 15
+                                : currentUnits <= LIMITED_STOCK_THRESHOLD
                                 ? 'var(--color-warning)'
                                 : 'var(--color-success)',
                           }}
@@ -448,6 +605,48 @@ export function InventoryPage() {
                           <option value="limited">Limited Stock</option>
                           <option value="out_of_stock">Out of Stock</option>
                         </select>
+                      </td>
+
+                      {/* Scheduled (future) stock changes — not counted as available until effective */}
+                      <td style={{ padding: '12px 16px', minWidth: 220 }}>
+                        {(p.stockSchedules ?? [])
+                          .filter((s) => Date.parse(s.effectiveAt) > now.getTime())
+                          .sort((a, b) => Date.parse(a.effectiveAt) - Date.parse(b.effectiveAt))
+                          .map((s) => (
+                            <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, marginBottom: 4 }}>
+                              <span style={{ fontWeight: 700, color: s.delta > 0 ? 'var(--color-success)' : 'var(--color-error)' }}>
+                                {s.delta > 0 ? `+${s.delta}` : s.delta}
+                              </span>
+                              <span className="text-secondary">{formatScheduleTime(s.effectiveAt)}</span>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                style={{ padding: '2px 6px', fontSize: 11 }}
+                                onClick={() => openEditSchedule(p, s)}
+                                aria-label={`Reschedule change for ${p.name}`}
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                style={{ padding: '2px 6px' }}
+                                onClick={() => handleCancelSchedule(p.id, s.id)}
+                                aria-label={`Cancel scheduled change for ${p.name}`}
+                              >
+                                <X size={12} />
+                              </button>
+                            </div>
+                          ))}
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          style={{ padding: '4px 8px', fontSize: 12 }}
+                          onClick={() => openNewSchedule(p)}
+                        >
+                          <CalendarClock size={12} style={{ marginRight: 4 }} />
+                          Schedule
+                        </button>
                       </td>
 
                       {/* Save Button */}
