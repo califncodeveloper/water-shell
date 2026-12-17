@@ -54,7 +54,8 @@ import { collection, addDoc } from 'firebase/firestore';
 import { NotificationsService } from '@/services/notificationsService';
 import { EmailService } from '@/services/emailService';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
-import { LocationService } from '@/services/locationService';
+import { LocationService, GeocodedAddressResult } from '@/services/locationService';
+import { MapPinPickerModal } from '@/components/MapPinPickerModal';
 import { PaymentService } from '@/services/paymentService';
 import { RazorpayModal } from '@/components/RazorpayModal';
 import {
@@ -191,6 +192,7 @@ export default function CheckoutScreen() {
   const [locationSuccess, setLocationSuccess] = useState('');
   const [locationWarning, setLocationWarning] = useState('');
   const [locationError, setLocationError] = useState('');
+  const [showMapPicker, setShowMapPicker] = useState(false);
   const [currentCoords, setCurrentCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [saveAddressToProfile, setSaveAddressToProfile] = useState(true);
   const [addressLabel, setAddressLabel] = useState<'Home' | 'Office' | 'Other'>('Home');
@@ -311,7 +313,34 @@ export default function CheckoutScreen() {
       return;
     }
 
-    const { address } = res;
+    applyDetectedAddress(res.address);
+  };
+
+  /** Opens the map; on confirm, geocodes the pin and fills the address like GPS does. */
+  const handlePinConfirmed = async (coords: { latitude: number; longitude: number }) => {
+    setShowMapPicker(false);
+    setLocating(true);
+    setLocationError('');
+    setLocationSuccess('');
+    setLocationWarning('');
+    const address = await LocationService.resolveAddress(coords.latitude, coords.longitude);
+    setLocating(false);
+    if (!address) {
+      // Clear auto-filled fields so the zone card and order never describe a different place than the pin.
+      setCurrentCoords(coords);
+      setSelectedSavedAddressId(null);
+      setAddressLine1('');
+      setAddressLine2('');
+      setCity('');
+      setState('');
+      setPincode('');
+      setLocationError('Pin saved, but we could not resolve its address. The previous address fields were cleared so they do not mismatch the pin; please enter the address.');
+      return;
+    }
+    applyDetectedAddress(address, 'pin');
+  };
+
+  const applyDetectedAddress = (address: GeocodedAddressResult, source: 'gps' | 'pin' = 'gps') => {
     setCurrentCoords({ latitude: address.latitude, longitude: address.longitude });
     setSelectedSavedAddressId(null);
 
@@ -345,12 +374,16 @@ export default function CheckoutScreen() {
 
     if (fulfillment.hasMachines) {
       if (zoneRes.isSupported) {
-        setLocationSuccess(`Location verified in ${zoneRes.zoneName} Zone! Eligible for direct delivery from ${TAMBARAM_BASE_ORIGIN.name}.`);
+        setLocationSuccess(`${source === 'pin' ? 'Pinned location' : 'Location'} verified in ${zoneRes.zoneName} Zone! Eligible for direct delivery from ${TAMBARAM_BASE_ORIGIN.name}.`);
       } else {
-        setLocationWarning(`Detected location (${address.city || address.pincode}) is outside our direct delivery zones (${activeZoneNames || 'authorized zones'}).`);
+        setLocationWarning(`${source === 'pin' ? 'Pinned' : 'Detected'} location (${address.city || address.pincode}) is outside our direct delivery zones (${activeZoneNames || 'authorized zones'}).`);
       }
     } else {
-      setLocationSuccess('Current location detected! Address details have been populated.');
+      setLocationSuccess(
+        source === 'pin'
+          ? 'Pin location set! Address details have been populated.'
+          : 'Current location detected! Address details have been populated.'
+      );
     }
     if (address.isHouseNumberMissing) {
       setLocationWarning('Please add your house/flat/building number above to complete the address.');
@@ -1387,6 +1420,29 @@ export default function CheckoutScreen() {
                     color={locating ? colors.border : colors.primary}
                   />
                 </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.locationBtn}
+                  onPress={() => setShowMapPicker(true)}
+                  disabled={locating}
+                  accessibilityRole="button"
+                  accessibilityLabel="Adjust delivery location on map"
+                >
+                  <View style={styles.locationBtnIconWrap}>
+                    <Ionicons name="pin" size={16} color={colors.primary} />
+                  </View>
+                  <View style={styles.locationBtnTextWrap}>
+                    <Text style={styles.locationBtnTitle}>Adjust on map</Text>
+                    <Text style={styles.locationBtnSubtitle}>Drop a pin on your exact doorstep</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+                </TouchableOpacity>
+                <MapPinPickerModal
+                  visible={showMapPicker}
+                  initial={currentCoords}
+                  onClose={() => setShowMapPicker(false)}
+                  onConfirm={handlePinConfirmed}
+                />
 
                 {/* Location Success Banner */}
                 {locationSuccess ? (

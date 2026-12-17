@@ -172,15 +172,14 @@ export default function OrdersScreen() {
         // If user is logged in but hasn't placed any orders yet, list will be empty
         setOrders(list);
       } else {
-        // Firebase not configured; show demo orders
-        setOrders(DEMO_ORDERS);
+        setOrders([]);
+        setError('Order history is unavailable because the backend is not configured.');
       }
     } catch (err: unknown) {
       console.warn('Could not fetch user orders from Firestore:', err);
       const msg = err instanceof Error ? err.message : 'Failed to fetch orders';
       setError(msg);
-      // Fallback to demo orders if network fails so the screen doesn't crash
-      setOrders(DEMO_ORDERS);
+      setOrders([]); // never show sample orders to a signed-in user
     } finally {
       setLoading(false);
     }

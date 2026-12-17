@@ -140,7 +140,135 @@ async function reverseGeocodeWebFallback(
   return null;
 }
 
+const GEOAPIFY_KEY = process.env.EXPO_PUBLIC_GEOAPIFY_API_KEY ?? '';
+
+interface GeoapifyReverseResult {
+  housenumber?: string;
+  street?: string;
+  name?: string;
+  suburb?: string;
+  district?: string;
+  city?: string;
+  county?: string;
+  state?: string;
+  postcode?: string;
+  country?: string;
+  formatted?: string;
+}
+
+/** Street-level reverse geocoding via Geoapify (needs EXPO_PUBLIC_GEOAPIFY_API_KEY). */
+async function reverseGeocodeGeoapify(
+  latitude: number,
+  longitude: number
+): Promise<GeocodedAddressResult | null> {
+  if (!GEOAPIFY_KEY) return null;
+  try {
+    const url = `https://api.geoapify.com/v1/geocode/reverse?lat=${latitude}&lon=${longitude}&format=json&apiKey=${encodeURIComponent(GEOAPIFY_KEY)}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = (await res.json()) as { results?: GeoapifyReverseResult[] };
+    const r = data.results?.[0];
+    if (!r) return null;
+
+    const addressLine1 = [r.housenumber, r.street || r.name].filter(Boolean).join(', ');
+    const area = r.suburb || r.district || '';
+    const city = r.city || r.county || '';
+    if (!addressLine1 && !area && !city) return null;
+
+    return {
+      addressLine1: addressLine1 || area,
+      addressLine2: addressLine1 && area !== city ? area : '',
+      city,
+      state: r.state || '',
+      pincode: (r.postcode || '').replace(/\D/g, '').slice(0, 6),
+      country: r.country || 'India',
+      latitude,
+      longitude,
+      isHouseNumberMissing: !r.housenumber,
+      formattedAddress: r.formatted,
+    };
+  } catch {
+    return null; // fall through to native / public geocoders
+  }
+}
+
+/** Reverse geocode coordinates: Geoapify (if keyed), then native, then public web fallbacks. */
+async function resolveAddress(latitude: number, longitude: number): Promise<GeocodedAddressResult | null> {
+  const geoapify = await reverseGeocodeGeoapify(latitude, longitude);
+  if (geoapify) return geoapify;
+
+  let parsedResult: GeocodedAddressResult | null = null;
+
+  // On native platforms, prefer expo-location's reverseGeocodeAsync
+  if (Platform.OS !== 'web') {
+    try {
+      const geocoded = await Location.reverseGeocodeAsync({ latitude, longitude });
+      if (geocoded && geocoded.length > 0) {
+        const item = geocoded[0];
+        const streetNumber = item.streetNumber || '';
+        const street = item.street || '';
+        const name = item.name || '';
+        const district = item.district || '';
+        const subregion = item.subregion || '';
+        const city = item.city || district || subregion || '';
+        const region = item.region || '';
+        const postalCode = (item.postalCode || '').replace(/\D/g, '').slice(0, 6);
+        const country = item.country || 'India';
+
+        // Construct addressLine1 (house/building + street)
+        let addressLine1 = '';
+        let isHouseNumberMissing = false;
+
+        if (streetNumber && street) {
+          addressLine1 = `${streetNumber}, ${street}`;
+        } else if (name && street && name.toLowerCase() !== street.toLowerCase()) {
+          addressLine1 = `${name}, ${street}`;
+        } else if (street) {
+          addressLine1 = street;
+          isHouseNumberMissing = true;
+        } else if (name) {
+          addressLine1 = name;
+        } else {
+          isHouseNumberMissing = true;
+        }
+
+        // Construct addressLine2 (district/locality/subregion)
+        let addressLine2 = '';
+        if (district && district.toLowerCase() !== city.toLowerCase()) {
+          addressLine2 = district;
+        } else if (subregion && subregion.toLowerCase() !== city.toLowerCase()) {
+          addressLine2 = subregion;
+        }
+
+        parsedResult = {
+          addressLine1,
+          addressLine2,
+          city,
+          state: region,
+          pincode: postalCode,
+          country,
+          latitude,
+          longitude,
+          isHouseNumberMissing,
+          formattedAddress: (item as any).formattedAddress || undefined,
+        };
+      }
+    } catch {
+      // Native reverse geocode failed, will attempt fallback
+    }
+  }
+
+  // If native geocoding returned empty (or running on Web)
+  if (!parsedResult || (!parsedResult.city && !parsedResult.pincode && !parsedResult.addressLine1)) {
+    parsedResult = await reverseGeocodeWebFallback(latitude, longitude);
+  }
+  return parsedResult;
+}
+
 export const LocationService = {
+  /** Resolve an address for coordinates picked on the map pin. */
+  resolveAddress,
+
   /**
    * Request location permissions and obtain current address components
    */
@@ -218,72 +346,7 @@ export const LocationService = {
 
       const { latitude, longitude } = coords;
 
-      // 4. Reverse geocode coordinates to readable address
-      let parsedResult: GeocodedAddressResult | null = null;
-
-      // On native platforms, prefer expo-location's reverseGeocodeAsync
-      if (Platform.OS !== 'web') {
-        try {
-          const geocoded = await Location.reverseGeocodeAsync({ latitude, longitude });
-          if (geocoded && geocoded.length > 0) {
-            const item = geocoded[0];
-            const streetNumber = item.streetNumber || '';
-            const street = item.street || '';
-            const name = item.name || '';
-            const district = item.district || '';
-            const subregion = item.subregion || '';
-            const city = item.city || district || subregion || '';
-            const region = item.region || '';
-            const postalCode = (item.postalCode || '').replace(/\D/g, '').slice(0, 6);
-            const country = item.country || 'India';
-
-            // Construct addressLine1 (house/building + street)
-            let addressLine1 = '';
-            let isHouseNumberMissing = false;
-
-            if (streetNumber && street) {
-              addressLine1 = `${streetNumber}, ${street}`;
-            } else if (name && street && name.toLowerCase() !== street.toLowerCase()) {
-              addressLine1 = `${name}, ${street}`;
-            } else if (street) {
-              addressLine1 = street;
-              isHouseNumberMissing = true;
-            } else if (name) {
-              addressLine1 = name;
-            } else {
-              isHouseNumberMissing = true;
-            }
-
-            // Construct addressLine2 (district/locality/subregion)
-            let addressLine2 = '';
-            if (district && district.toLowerCase() !== city.toLowerCase()) {
-              addressLine2 = district;
-            } else if (subregion && subregion.toLowerCase() !== city.toLowerCase()) {
-              addressLine2 = subregion;
-            }
-
-            parsedResult = {
-              addressLine1,
-              addressLine2,
-              city,
-              state: region,
-              pincode: postalCode,
-              country,
-              latitude,
-              longitude,
-              isHouseNumberMissing,
-              formattedAddress: (item as any).formattedAddress || undefined,
-            };
-          }
-        } catch {
-          // Native reverse geocode failed, will attempt fallback
-        }
-      }
-
-      // If native geocoding returned empty (or running on Web)
-      if (!parsedResult || (!parsedResult.city && !parsedResult.pincode && !parsedResult.addressLine1)) {
-        parsedResult = await reverseGeocodeWebFallback(latitude, longitude);
-      }
+      const parsedResult = await resolveAddress(latitude, longitude);
 
       if (!parsedResult) {
         return {
