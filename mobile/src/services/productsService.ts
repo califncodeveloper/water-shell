@@ -9,8 +9,10 @@
 import { collection, getDocs, doc, getDoc, query, where, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 import { Product, ProductCategory } from '@/types';
+import { withBundledImage } from '@/data/productImages';
 import { SEED_PRODUCTS, CATEGORIES, CategoryInfo, generateCategories } from '@/data/seedProducts';
 import { PricingService } from './pricingService';
+import { withEffectiveStock } from './stockSchedule';
 
 export class ProductsService {
   /**
@@ -48,7 +50,8 @@ export class ProductsService {
               id: docSnap.id,
               ...(docSnap.data() as Omit<Product, 'id'>),
             }))
-            .filter((p) => p.id !== 'system_delivery_policy' && !p.id.startsWith('system_'));
+            .filter((p) => p.id !== 'system_delivery_policy' && !p.id.startsWith('system_'))
+            .map((p) => withBundledImage(withEffectiveStock(p)));
         }
       }
     } catch {
@@ -58,7 +61,7 @@ export class ProductsService {
 
     // Fall back to seed dataset if Firestore didn't return any items
     if (products.length === 0) {
-      products = [...SEED_PRODUCTS];
+      products = SEED_PRODUCTS.map(withBundledImage);
     }
 
     // Apply category filtering
@@ -143,7 +146,7 @@ export class ProductsService {
         const docRef = doc(db, 'products', id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-          return { id: docSnap.id, ...(docSnap.data() as Omit<Product, 'id'>) };
+          return withBundledImage(withEffectiveStock({ id: docSnap.id, ...(docSnap.data() as Omit<Product, 'id'>) }));
         }
       }
     } catch {
@@ -151,7 +154,7 @@ export class ProductsService {
     }
 
     const localMatch = SEED_PRODUCTS.find((p) => p.id === id);
-    return localMatch ?? null;
+    return localMatch ? withBundledImage(localMatch) : null;
   }
 
   /**
@@ -159,7 +162,7 @@ export class ProductsService {
    */
   static async getProductBySlug(slug: string): Promise<Product | null> {
     const localMatch = SEED_PRODUCTS.find((p) => p.slug === slug);
-    return localMatch ?? null;
+    return localMatch ? withBundledImage(localMatch) : null;
   }
 
   /**

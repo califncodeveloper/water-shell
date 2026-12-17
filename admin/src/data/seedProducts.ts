@@ -47,7 +47,7 @@ export const CATEGORIES: CategoryInfo[] = [
     name: 'RO Water Purifiers',
     description: 'Advanced domestic & commercial reverse osmosis systems',
     icon: '💧',
-    itemCount: 13,
+    itemCount: 16,
   },
   {
     id: 'water-dispensers',
@@ -2810,5 +2810,428 @@ export const SEED_PRODUCTS: Product[] = [
     "imageNote": "Official Aqua Touch product photo",
     "createdAt": "2026-10-30T00:00:00Z",
     "updatedAt": "2026-10-30T00:00:00Z"
+  },
+  {
+    "id": "AP-WP-062",
+    "name": "Blueshell NIWA RO Water Purifier - Silk Blue",
+    "slug": "blueshell-niwa-ro-water-purifier-silk-blue",
+    "category": "RO Water Purifiers",
+    "categoryId": "ro-water-purifiers",
+    "description": "Blueshell NIWA wall/tabletop RO water purifier in Silk Blue with advanced 5-stage purification using wound filtration technology (PP filter, block carbon filter, sediment filter, RO membrane and alkaline stage). Made in India.",
+    "price": 18099,
+    "customerPrice": 18099,
+    "imageUrl": "",
+    "gallery": [],
+    "stock": 10,
+    "stockStatus": "in_stock",
+    "specifications": [
+      {
+        "label": "Brand",
+        "value": "Blueshell"
+      },
+      {
+        "label": "Model",
+        "value": "NIWA"
+      },
+      {
+        "label": "Colour",
+        "value": "Silk Blue"
+      },
+      {
+        "label": "Purification Stages",
+        "value": "5 stage: PP Filter, Block Carbon Filter, Sediment Filter, RO Membrane, Alkaline"
+      },
+      {
+        "label": "Filtration Technology",
+        "value": "Wound filtration technology"
+      },
+      {
+        "label": "Certification",
+        "value": "IS 16240:2023 (CM/L 7200234600); ISO 9001:2015 certified company; CE certified components (as printed on supplier poster)"
+      },
+      {
+        "label": "Origin",
+        "value": "Made in India"
+      },
+      {
+        "label": "Price Basis",
+        "value": "M.R.P. inclusive of all taxes"
+      }
+    ],
+    "active": true,
+    "imageSearchQuery": "Blueshell NIWA RO water purifier Silk Blue product photo",
+    "imageNote": "Product details taken from the supplier poster supplied by the client. Image pending: add a matching product image URL. Price/stock are initial values; the client sets final values in the admin panel.",
+    "createdAt": "2026-12-17T00:00:00Z",
+    "updatedAt": "2026-12-17T00:00:00Z"
+  },
+  {
+    "id": "AP-WP-063",
+    "name": "Blueshell NIWA RO Water Purifier - Urban Grey",
+    "slug": "blueshell-niwa-ro-water-purifier-urban-grey",
+    "category": "RO Water Purifiers",
+    "categoryId": "ro-water-purifiers",
+    "description": "Blueshell NIWA wall/tabletop RO water purifier in Urban Grey with advanced 5-stage purification using wound filtration technology (PP filter, block carbon filter, sediment filter, RO membrane and alkaline stage). Made in India.",
+    "price": 17799,
+    "customerPrice": 17799,
+    "imageUrl": "",
+    "gallery": [],
+    "stock": 10,
+    "stockStatus": "in_stock",
+    "specifications": [
+      {
+        "label": "Brand",
+        "value": "Blueshell"
+      },
+      {
+        "label": "Model",
+        "value": "NIWA"
+      },
+      {
+        "label": "Colour",
+        "value": "Urban Grey"
+      },
+      {
+        "label": "Purification Stages",
+        "value": "5 stage: PP Filter, Block Carbon Filter, Sediment Filter, RO Membrane, Alkaline"
+      },
+      {
+        "label": "Filtration Technology",
+        "value": "Wound filtration technology"
+      },
+      {
+        "label": "Certification",
+        "value": "IS 16240:2023 (CM/L 7200234600); ISO 9001:2015 certified company; CE certified components (as printed on supplier poster)"
+      },
+      {
+        "label": "Origin",
+        "value": "Made in India"
+      },
+      {
+        "label": "Price Basis",
+        "value": "M.R.P. inclusive of all taxes"
+      }
+    ],
+    "active": true,
+    "imageSearchQuery": "Blueshell NIWA RO water purifier Urban Grey product photo",
+    "imageNote": "Product details taken from the supplier poster supplied by the client. Image pending: add a matching product image URL. Price/stock are initial values; the client sets final values in the admin panel.",
+    "createdAt": "2026-12-17T00:00:00Z",
+    "updatedAt": "2026-12-17T00:00:00Z"
+  },
+  {
+    "id": "AP-WP-064",
+    "name": "Blueshell NIWA RO Water Purifier - Charcoal Black",
+    "slug": "blueshell-niwa-ro-water-purifier-charcoal-black",
+    "category": "RO Water Purifiers",
+    "categoryId": "ro-water-purifiers",
+    "description": "Blueshell NIWA wall/tabletop RO water purifier in Charcoal Black with advanced 5-stage purification using wound filtration technology (PP filter, block carbon filter, sediment filter, RO membrane and alkaline stage). Made in India.",
+    "price": 17499,
+    "customerPrice": 17499,
+    "imageUrl": "",
+    "gallery": [],
+    "stock": 10,
+    "stockStatus": "in_stock",
+    "specifications": [
+      {
+        "label": "Brand",
+        "value": "Blueshell"
+      },
+      {
+        "label": "Model",
+        "value": "NIWA"
+      },
+      {
+        "label": "Colour",
+        "value": "Charcoal Black"
+      },
+      {
+        "label": "Purification Stages",
+        "value": "5 stage: PP Filter, Block Carbon Filter, Sediment Filter, RO Membrane, Alkaline"
+      },
+      {
+        "label": "Filtration Technology",
+        "value": "Wound filtration technology"
+      },
+      {
+        "label": "Certification",
+        "value": "IS 16240:2023 (CM/L 7200234600); ISO 9001:2015 certified company; CE certified components (as printed on supplier poster)"
+      },
+      {
+        "label": "Origin",
+        "value": "Made in India"
+      },
+      {
+        "label": "Price Basis",
+        "value": "M.R.P. inclusive of all taxes"
+      }
+    ],
+    "active": true,
+    "imageSearchQuery": "Blueshell NIWA RO water purifier Charcoal Black product photo",
+    "imageNote": "Product details taken from the supplier poster supplied by the client. Image pending: add a matching product image URL. Price/stock are initial values; the client sets final values in the admin panel.",
+    "createdAt": "2026-12-17T00:00:00Z",
+    "updatedAt": "2026-12-17T00:00:00Z"
+  },
+  {
+    "id": "AP-WP-065",
+    "name": "Lexpure Grace Luxury RO Water Purifier",
+    "slug": "lexpure-grace-luxury-ro-water-purifier",
+    "category": "RO Water Purifiers",
+    "categoryId": "ro-water-purifiers",
+    "description": "Lexpure Grace from the Luxury series: RO + Zinc + Alkaline purification with an Auto TDS controller and a digital display showing TDS with power and purifying indicators. Made in India.",
+    "price": 0,
+    "customerPrice": 0,
+    "imageUrl": "",
+    "gallery": [],
+    "stock": 0,
+    "stockStatus": "out_of_stock",
+    "specifications": [
+      {
+        "label": "Brand",
+        "value": "Lexpure"
+      },
+      {
+        "label": "Model",
+        "value": "Grace (Luxury series)"
+      },
+      {
+        "label": "Purification",
+        "value": "RO + Zinc + Alkaline + Auto TDS"
+      },
+      {
+        "label": "TDS Control",
+        "value": "Auto TDS controller with digital display"
+      },
+      {
+        "label": "Certification",
+        "value": "IS 16240:2023 (CM/L-7200234600) (as printed on supplier poster)"
+      },
+      {
+        "label": "Origin",
+        "value": "Made in India"
+      }
+    ],
+    "active": false,
+    "imageSearchQuery": "Lexpure Grace luxury RO water purifier product photo",
+    "imageNote": "Product details taken from the supplier poster supplied by the client. Image pending: add a matching product image URL. Price/stock are initial values; the client sets final values in the admin panel.",
+    "createdAt": "2026-12-17T00:00:00Z",
+    "updatedAt": "2026-12-17T00:00:00Z"
+  },
+  {
+    "id": "AP-PM-031",
+    "name": "Blueshell Supreme Booster Pump Silver-75",
+    "slug": "blueshell-supreme-booster-pump-silver-75",
+    "category": "Booster Pumps",
+    "categoryId": "booster-pumps",
+    "description": "Blueshell Supreme series economical RO booster pump, model Silver-75. 24 V DC, energy efficient with stable pressure, low-noise operation and easy installation. 1 year warranty on pumps.",
+    "price": 0,
+    "customerPrice": 0,
+    "imageUrl": "",
+    "gallery": [],
+    "stock": 0,
+    "stockStatus": "out_of_stock",
+    "specifications": [
+      {
+        "label": "Brand",
+        "value": "Blueshell"
+      },
+      {
+        "label": "Series",
+        "value": "Supreme"
+      },
+      {
+        "label": "Model",
+        "value": "Silver-75"
+      },
+      {
+        "label": "Voltage",
+        "value": "24 V DC"
+      },
+      {
+        "label": "Current",
+        "value": "0.80 ± 0.05 A"
+      },
+      {
+        "label": "Output Flow",
+        "value": "1.3 LPM"
+      },
+      {
+        "label": "Working Pressure",
+        "value": "60-80 PSI"
+      },
+      {
+        "label": "Maximum Pressure",
+        "value": "125 ± 10 PSI"
+      },
+      {
+        "label": "Suction Height",
+        "value": "1.0 m"
+      },
+      {
+        "label": "Features",
+        "value": "100% copper winding, thermal overload protection, leak-proof design, corrosion resistant"
+      },
+      {
+        "label": "Warranty",
+        "value": "1 year warranty on pumps (as printed on supplier poster)"
+      },
+      {
+        "label": "Note",
+        "value": "Tested under standard conditions; performance may vary with application"
+      }
+    ],
+    "active": false,
+    "imageSearchQuery": "Blueshell Supreme booster pump Silver-75 product photo",
+    "imageNote": "Product details taken from the supplier poster supplied by the client. Image pending: add a matching product image URL. Price/stock are initial values; the client sets final values in the admin panel.",
+    "createdAt": "2026-12-17T00:00:00Z",
+    "updatedAt": "2026-12-17T00:00:00Z"
+  },
+  {
+    "id": "AP-PM-032",
+    "name": "Blueshell Supreme Booster Pump Silver-100",
+    "slug": "blueshell-supreme-booster-pump-silver-100",
+    "category": "Booster Pumps",
+    "categoryId": "booster-pumps",
+    "description": "Blueshell Supreme series economical RO booster pump, model Silver-100. 24 V DC, energy efficient with stable pressure, low-noise operation and easy installation. 1 year warranty on pumps.",
+    "price": 0,
+    "customerPrice": 0,
+    "imageUrl": "",
+    "gallery": [],
+    "stock": 0,
+    "stockStatus": "out_of_stock",
+    "specifications": [
+      {
+        "label": "Brand",
+        "value": "Blueshell"
+      },
+      {
+        "label": "Series",
+        "value": "Supreme"
+      },
+      {
+        "label": "Model",
+        "value": "Silver-100"
+      },
+      {
+        "label": "Voltage",
+        "value": "24 V DC"
+      },
+      {
+        "label": "Current",
+        "value": "1 ± 0.1 A"
+      },
+      {
+        "label": "Output Flow",
+        "value": "1.8 LPM"
+      },
+      {
+        "label": "Working Pressure",
+        "value": "70-90 PSI"
+      },
+      {
+        "label": "Maximum Pressure",
+        "value": "125 ± 10 PSI"
+      },
+      {
+        "label": "Suction Height",
+        "value": "1.5 m"
+      },
+      {
+        "label": "Features",
+        "value": "100% copper winding, thermal overload protection, leak-proof design, corrosion resistant"
+      },
+      {
+        "label": "Warranty",
+        "value": "1 year warranty on pumps (as printed on supplier poster)"
+      },
+      {
+        "label": "Note",
+        "value": "Tested under standard conditions; performance may vary with application"
+      }
+    ],
+    "active": false,
+    "imageSearchQuery": "Blueshell Supreme booster pump Silver-100 product photo",
+    "imageNote": "Product details taken from the supplier poster supplied by the client. Image pending: add a matching product image URL. Price/stock are initial values; the client sets final values in the admin panel.",
+    "createdAt": "2026-12-17T00:00:00Z",
+    "updatedAt": "2026-12-17T00:00:00Z"
+  },
+  {
+    "id": "AP-PM-033",
+    "name": "Blueshell Crystal 100 GPD 5-Chamber Booster Pump",
+    "slug": "blueshell-crystal-100-gpd-5-chamber-booster-pump",
+    "category": "Booster Pumps",
+    "categoryId": "booster-pumps",
+    "description": "Blueshell Crystal 100 GPD booster pump, a positive displacement 5-chamber diaphragm pump designed for reverse osmosis water purification. Manufacturer states: India's first 5 chamber pump, 50% more life and 50% more efficiency.",
+    "price": 0,
+    "customerPrice": 0,
+    "imageUrl": "",
+    "gallery": [],
+    "stock": 0,
+    "stockStatus": "out_of_stock",
+    "specifications": [
+      {
+        "label": "Brand",
+        "value": "Blueshell"
+      },
+      {
+        "label": "Model",
+        "value": "Crystal 100 GPD"
+      },
+      {
+        "label": "Port",
+        "value": "3/8\" BSP"
+      },
+      {
+        "label": "Design",
+        "value": "Positive displacement 5-chamber diaphragm pump"
+      },
+      {
+        "label": "Motor",
+        "value": "PMDC motor, ball bearing drive"
+      },
+      {
+        "label": "Power Supply",
+        "value": "24 V DC (use 24 VDC 2.0 A to 2.5 A supply only)"
+      },
+      {
+        "label": "Open Flow at 20 Psi",
+        "value": "140 - 150 lph"
+      },
+      {
+        "label": "Open Flow Current",
+        "value": "0.50 - 0.60 A"
+      },
+      {
+        "label": "Output Flow at 75 Psi",
+        "value": "95 - 105 lph"
+      },
+      {
+        "label": "Working Current at 75 Psi",
+        "value": "1.20 - 1.30 A"
+      },
+      {
+        "label": "Maximum Pressure",
+        "value": "140 - 150 Psi"
+      },
+      {
+        "label": "Maximum Current",
+        "value": "1.70 - 1.90 A"
+      },
+      {
+        "label": "Suction Height",
+        "value": "2 m"
+      },
+      {
+        "label": "Water Temperature",
+        "value": "5 - 45 °C"
+      },
+      {
+        "label": "Note",
+        "value": "Results taken under 20 Psi inlet water pressure; do not use with flammable liquids"
+      }
+    ],
+    "active": false,
+    "imageSearchQuery": "Blueshell Crystal 100 GPD 5 chamber booster pump product photo",
+    "imageNote": "Product details taken from the supplier poster supplied by the client. Image pending: add a matching product image URL. Price/stock are initial values; the client sets final values in the admin panel.",
+    "createdAt": "2026-12-17T00:00:00Z",
+    "updatedAt": "2026-12-17T00:00:00Z"
   }
 ];
