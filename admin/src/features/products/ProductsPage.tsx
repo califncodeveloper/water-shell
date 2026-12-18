@@ -565,7 +565,7 @@ export function ProductsPage() {
                             src={
                               p.imageUrl?.includes('aqua-touch') || p.name === 'Aqua Touch' || p.id === 'AP-WP-061'
                                 ? '/images/products/aqua-touch.jpg'
-                                : (p.imageUrl || FALLBACK_IMG)
+                                : (p.imageUrl || `/images/products/${p.id}.jpg`)
                             }
                             alt={p.name}
                             onError={handleImgError}
@@ -853,7 +853,7 @@ function ProductFormModal({ title, initialProduct, onClose, onSave }: ProductFor
   const [active, setActive] = useState(initialProduct?.active ?? true);
   const [imageUrl, setImageUrl] = useState(
     initialProduct?.imageUrl ||
-      'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?auto=format&fit=crop&w=600&q=80'
+      (initialProduct ? `/images/products/${initialProduct.id}.jpg` : '')
   );
   const [description, setDescription] = useState(initialProduct?.description || '');
   const [saving, setSaving] = useState(false);

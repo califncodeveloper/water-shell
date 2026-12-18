@@ -24,36 +24,36 @@ const { OrderService } = require('../functions/services/orderService.js');
 describe('1. Server-Side Pricing & Cart Integrity', () => {
   test('Correctly calculates subtotal, delivery fee, and amount in paise for customer', () => {
     const items = [
-      { productId: 'AP-WP-001', quantity: 1 }, // customerPrice: 14999
+      { productId: 'AP-WP-001', quantity: 1 }, // customerPrice: 9999
     ];
     const pricing = PricingService.calculateOrderPricing(items, false);
-    assert.equal(pricing.subtotal, 14999);
+    assert.equal(pricing.subtotal, 9999);
     assert.equal(pricing.shippingFee, 0); // Free shipping on orders >= ₹999
-    assert.equal(pricing.total, 14999);
-    assert.equal(pricing.amountInPaise, 1499900);
+    assert.equal(pricing.total, 9999);
+    assert.equal(pricing.amountInPaise, 999900);
     assert.equal(pricing.currency, 'INR');
   });
 
   test('Correctly applies ₹99 delivery fee when subtotal is below ₹999', () => {
     const items = [
-      { productId: 'AP-FC-039', quantity: 1 }, // customerPrice: 499
+      { productId: 'AP-FC-003', quantity: 1 }, // customerPrice: 99
     ];
     const pricing = PricingService.calculateOrderPricing(items, false);
-    assert.equal(pricing.subtotal, 499);
+    assert.equal(pricing.subtotal, 99);
     assert.equal(pricing.shippingFee, 99);
-    assert.equal(pricing.total, 598);
-    assert.equal(pricing.amountInPaise, 59800);
+    assert.equal(pricing.total, 198);
+    assert.equal(pricing.amountInPaise, 19800);
   });
 
   test('Applies wholesale dealer pricing when authenticated as approved dealer', () => {
     const items = [
-      { productId: 'AP-WP-001', quantity: 2 }, // customer: 14999, dealer: 11500
+      { productId: 'AP-WP-001', quantity: 2 }, // customer: 9999, dealer: 8000
     ];
     const customerPricing = PricingService.calculateOrderPricing(items, false);
     const dealerPricing = PricingService.calculateOrderPricing(items, true);
 
-    assert.equal(customerPricing.subtotal, 29998);
-    assert.equal(dealerPricing.subtotal, 23000);
+    assert.equal(customerPricing.subtotal, 19998);
+    assert.equal(dealerPricing.subtotal, 16000);
     assert.ok(dealerPricing.total < customerPricing.total);
   });
 

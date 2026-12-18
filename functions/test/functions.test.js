@@ -53,25 +53,25 @@ function verifySignature(orderId, paymentId, signature) {
 describe('Firebase Cloud Functions: Pricing & Inventory Logic', () => {
   test('Correctly calculates subtotal and free shipping on orders >= ₹999', () => {
     const pricing = calculatePricing([{ productId: 'AP-WP-001', quantity: 1 }], false);
-    assert.equal(pricing.subtotal, 14999);
+    assert.equal(pricing.subtotal, 9999);
     assert.equal(pricing.shippingFee, 0);
-    assert.equal(pricing.total, 14999);
-    assert.equal(pricing.amountInPaise, 1499900);
+    assert.equal(pricing.total, 9999);
+    assert.equal(pricing.amountInPaise, 999900);
   });
 
   test('Applies ₹99 shipping fee when subtotal is below ₹999', () => {
-    const pricing = calculatePricing([{ productId: 'AP-FC-039', quantity: 1 }], false);
-    assert.equal(pricing.subtotal, 499);
+    const pricing = calculatePricing([{ productId: 'AP-FC-003', quantity: 1 }], false);
+    assert.equal(pricing.subtotal, 99);
     assert.equal(pricing.shippingFee, 99);
-    assert.equal(pricing.total, 598);
-    assert.equal(pricing.amountInPaise, 59800);
+    assert.equal(pricing.total, 198);
+    assert.equal(pricing.amountInPaise, 19800);
   });
 
   test('Applies dealer wholesale pricing when isDealer is true', () => {
     const customer = calculatePricing([{ productId: 'AP-WP-001', quantity: 1 }], false);
     const dealer = calculatePricing([{ productId: 'AP-WP-001', quantity: 1 }], true);
-    assert.equal(customer.subtotal, 14999);
-    assert.equal(dealer.subtotal, 11500);
+    assert.equal(customer.subtotal, 9999);
+    assert.equal(dealer.subtotal, 8000);
     assert.ok(dealer.total < customer.total);
   });
 });

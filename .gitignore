@@ -79,3 +79,6 @@ Thumbs.db
 *.ntvs*
 *.njsproj
 *.sln
+
+# Firebase service-account key (never commit)
+serviceAccount*.json
