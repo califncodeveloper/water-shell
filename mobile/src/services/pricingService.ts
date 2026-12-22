@@ -4,7 +4,7 @@
  * and dealer wholesale vs retail pricing resolution across the app.
  */
 
-import { Product } from '@/types';
+import type { Product } from '@/types';
 
 export interface ProductPricingInfo {
   /** The final price to charge and display for the active user */

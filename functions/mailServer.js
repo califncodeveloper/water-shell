@@ -1119,7 +1119,7 @@ async function getSharedFirestore() {
     sharedFirestoreDb = getFirestore(app);
 
     const adminEmail = process.env.ADMIN_EMAIL || 'admin@aquapure.com';
-    const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@123456';
+    const adminPassword = process.env.ADMIN_PASSWORD;
     if (adminPassword) {
       try {
         await signInWithEmailAndPassword(sharedFirebaseAuth, adminEmail, adminPassword);

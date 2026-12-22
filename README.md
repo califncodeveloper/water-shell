@@ -319,8 +319,9 @@ Runs locally at `http://localhost:5173`.
 To promote or create an administrator account for the web dashboard:
 
 ```bash
-# Syntax: node admin/scripts/create-admin.mjs [email] [password]
-node admin/scripts/create-admin.mjs admin@aquapure.com Admin@123456
+# Creates the login. The admin role itself must be set in the Firebase console:
+# Firestore > users/{uid} > role = "admin"
+node admin/scripts/create-admin.mjs <email> <strong-password>
 ```
 
 This script:

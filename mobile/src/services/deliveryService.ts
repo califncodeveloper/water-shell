@@ -892,48 +892,6 @@ export class DeliveryService {
         console.warn('[WaterShell DeliveryService] Error fetching authorized dealers from Firestore:', err?.message || err);
       }
 
-      // 2. Resilient Fallback A: Isolated background reader using Admin Reader
-      try {
-        const appName = 'WaterShellDealerSyncApp';
-        const syncApp = getApps().some((a) => a.name === appName)
-          ? getApp(appName)
-          : initializeApp(firebaseConfig, appName);
-
-        let syncAuth;
-        try {
-          syncAuth = getAuth(syncApp);
-        } catch {
-          syncAuth =
-            Platform.OS === 'web'
-              ? getAuth(syncApp)
-              : initializeAuth(syncApp, { persistence: inMemoryPersistence });
-        }
-
-        if (!syncAuth.currentUser) {
-          await signInWithEmailAndPassword(syncAuth, 'admin@aquapure.com', 'Admin@123456');
-        }
-
-        const syncDb = getFirestore(syncApp);
-        const q = query(
-          collection(syncDb, 'users'),
-          where('role', '==', 'dealer'),
-          where('dealerStatus', '==', 'approved')
-        );
-        const snap = await getDocs(q);
-        snap.forEach((docSnap) => {
-          const dealer = parseDealerDoc(docSnap.id, docSnap.data());
-          if (dealer && !list.some((d) => d.id === dealer.id)) {
-            list.push(dealer);
-          }
-        });
-
-        if (list.length > 0) {
-          AsyncStorage.setItem('@watershell_cached_dealers', JSON.stringify(list)).catch(() => {});
-        }
-      } catch (syncErr) {
-        console.warn('[WaterShell DeliveryService] Isolated sync fallback error:', syncErr);
-      }
-
       // 3. Resilient Fallback B: Query backend /api/dealers if mail/API server is reachable
       if (list.length === 0) {
         try {

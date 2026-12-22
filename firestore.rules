@@ -13,35 +13,11 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // Trusted Admin check:
-    // 1. Custom claims: request.auth.token.role == 'admin' (set securely via Admin SDK)
-    // 2. Verified admin email domain from auth token
-    // 3. User document role == 'admin' (strictly protected against customer tampering)
+    // Admin = custom claim set with the Admin SDK, or role 'admin' on the user's own document
+    // (which clients cannot grant themselves). Email addresses are never trusted.
     function isAdmin() {
       return isAuthenticated() && (
-        request.auth.token.role == 'admin' ||
-        (request.auth.token.email != null && (
-          request.auth.token.email == 'admin@aquapure.com' ||
-          request.auth.token.email.matches('^[a-zA-Z0-9._%+-]+@aquapure[.]com$')
-        )) ||
-        (
-          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
-        )
-      );
-    }
-
-    // Stricter admin check for customer PII / SMS data and for granting the admin role.
-    // isAdmin() also accepts an UNVERIFIED @aquapure.com token email (anyone can register one);
-    // this variant requires a custom claim, a verified domain email, or an existing admin profile.
-    function isTrustedAdmin() {
-      return isAuthenticated() && (
-        request.auth.token.role == 'admin' ||
-        (
-          request.auth.token.get('email_verified', false) == true &&
-          request.auth.token.get('email', null) is string &&
-          request.auth.token.email.matches('^[a-zA-Z0-9._%+-]+@aquapure[.]com$')
-        ) ||
+        request.auth.token.get('role', '') == 'admin' ||
         (
           exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
@@ -65,10 +41,7 @@ service cloud.firestore {
       // - Must match caller's auth UID
       // - Non-admin cannot assign role == 'admin'
       // - Allowed roles for self-registration: 'customer' or 'dealer' with dealerStatus == 'pending'
-      allow create: if (
-        isAdmin() &&
-        (request.resource.data.get('role', '') != 'admin' || isTrustedAdmin())
-      ) || (
+      allow create: if isAdmin() || (
         isOwner(userId) &&
         (!('uid' in request.resource.data) || request.resource.data.uid == userId) &&
         (
@@ -81,14 +54,7 @@ service cloud.firestore {
       // - Admins can update any field (including role, dealer approval, location coordinates, active status)
       // - Regular users can update their profile fields (name, phone, addresses, etc.)
       // - Regular users CANNOT escalate their role, approve dealer status, change active status, or change uid
-      allow update: if (
-        isAdmin() &&
-        (
-          request.resource.data.get('role', '') != 'admin' ||
-          resource.data.get('role', '') == 'admin' ||
-          isTrustedAdmin()
-        )
-      ) || (
+      allow update: if isAdmin() || (
         isOwner(userId) &&
         (
           !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']) ||
@@ -108,7 +74,8 @@ service cloud.firestore {
         )
       );
       
-      allow delete: if isAdmin();
+      // Self-service account deletion. A deactivated user cannot delete and re-register the profile.
+      allow delete: if isAdmin() || (isOwner(userId) && resource.data.get('isActive', true) != false);
     }
 
     // ─────────────────────────────────────────────
@@ -220,12 +187,47 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Website contact form. Copied from the rules live in the console so deploys keep it.
+    match /contact_requests/{requestId} {
+      allow read: if isAdmin() || (
+        isAuthenticated() &&
+        resource.data.userId != null &&
+        resource.data.userId == request.auth.uid
+      );
+
+      allow create: if
+        (
+          (isAuthenticated() && (request.resource.data.userId == request.auth.uid || request.resource.data.userId == null)) ||
+          request.resource.data.userId == null
+        ) &&
+        (!('status' in request.resource.data) || request.resource.data.status == 'new') &&
+        (!('adminNotes' in request.resource.data) || request.resource.data.adminNotes == '') &&
+        (!('assignedTo' in request.resource.data) || request.resource.data.assignedTo == null) &&
+        (!('contactedAt' in request.resource.data) || request.resource.data.contactedAt == null) &&
+        request.resource.data.fullName is string &&
+        request.resource.data.fullName.size() >= 2 &&
+        request.resource.data.fullName.size() <= 100 &&
+        request.resource.data.mobileNumber is string &&
+        request.resource.data.mobileNumber.size() >= 10 &&
+        request.resource.data.mobileNumber.size() <= 15 &&
+        (!('email' in request.resource.data) || request.resource.data.email == null || (request.resource.data.email is string && request.resource.data.email.size() <= 100)) &&
+        request.resource.data.subject is string &&
+        request.resource.data.subject.size() > 0 &&
+        request.resource.data.subject.size() <= 100 &&
+        request.resource.data.message is string &&
+        request.resource.data.message.size() >= 3 &&
+        request.resource.data.message.size() <= 3000;
+
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
     // ─────────────────────────────────────────────
     // Legacy (imported) customers — admin-only PII, separate from Firebase Auth users
     // ─────────────────────────────────────────────
     match /legacy_customers/{customerId} {
-      allow read, delete: if isTrustedAdmin();
-      allow create, update: if isTrustedAdmin() &&
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin() &&
         request.resource.data.name is string && request.resource.data.name.size() > 0 &&
         request.resource.data.phone is string &&
         request.resource.data.smsConsent is bool &&
@@ -236,8 +238,8 @@ service cloud.firestore {
     // SMS reminders — admin manages state; backend advances due dates
     // ─────────────────────────────────────────────
     match /sms_reminders/{reminderId} {
-      allow read: if isTrustedAdmin();
-      allow create, update: if isTrustedAdmin() &&
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() &&
         request.resource.data.status in ['active', 'paused', 'cancelled'] &&
         request.resource.data.type in ['filter_change', 'annual_service'] &&
         request.resource.data.subjectType in ['legacy_customer', 'user'];
@@ -248,7 +250,7 @@ service cloud.firestore {
     // SMS outbox — written only by the backend (Admin SDK), so no client can mark a message "sent"
     // ─────────────────────────────────────────────
     match /sms_outbox/{messageId} {
-      allow read: if isTrustedAdmin();
+      allow read: if isAdmin();
       allow write: if false;
     }
 
@@ -257,7 +259,7 @@ service cloud.firestore {
     // ─────────────────────────────────────────────
     match /settings/{settingId} {
       allow read: if true;
-      allow write: if isAuthenticated() || isAdmin();
+      allow write: if isAdmin();
     }
   }
 }

@@ -74,6 +74,6 @@ describe('Delivery Zones Live Sync & App Functionality Reflection', () => {
     const adminContent = fs.readFileSync(adminServicePath, 'utf-8');
 
     assert.ok(adminContent.includes('Array.isArray(policy.zones) ? policy.zones : SUPPORTED_DELIVERY_ZONES'), 'Must preserve updated zones array even if fewer or modified');
-    assert.ok(adminContent.includes('if (!auth.currentUser)'), 'Must not reset existing authenticated admin session');
+    assert.ok(!adminContent.includes('signInWithEmailAndPassword'), 'Must never sign in with built-in credentials');
   });
 });

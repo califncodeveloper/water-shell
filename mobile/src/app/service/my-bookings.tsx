@@ -54,56 +54,6 @@ const SERVICE_ICONS: Record<string, React.ComponentProps<typeof Ionicons>['name'
   general_inquiry: 'water-outline',
 };
 
-// Demo bookings for guest / offline mode
-const DEMO_BOOKINGS: ServiceBooking[] = [
-  {
-    id: 'SRV-892104',
-    userId: 'demo-user',
-    serviceType: 'leakage',
-    address: {
-      id: 'addr-demo-1',
-      label: 'Home',
-      fullName: 'Rahul Sharma',
-      phone: '+91 98765 43210',
-      addressLine1: 'Flat 402, Anna Nagar West',
-      city: 'Chennai',
-      state: 'Tamil Nadu',
-      pincode: '600040',
-    },
-    deliveryZone: 'Chennai Zone',
-    baseOrigin: 'Tambaram Main Branch',
-    preferredDate: 'Tomorrow',
-    preferredTime: 'Morning (09:00 AM - 12:00 PM)',
-    notes: 'Inlet pipe connector joint dripping water.',
-    status: 'confirmed',
-    createdAt: '2026-02-21T10:00:00Z',
-    updatedAt: '2026-02-21T10:30:00Z',
-  },
-  {
-    id: 'SRV-761298',
-    userId: 'demo-user',
-    serviceType: 'general_service',
-    address: {
-      id: 'addr-demo-2',
-      label: 'Home',
-      fullName: 'Rahul Sharma',
-      phone: '+91 98765 43210',
-      addressLine1: 'No 15, GST Road, Chromepet',
-      city: 'Chengalpattu',
-      state: 'Tamil Nadu',
-      pincode: '600044',
-    },
-    deliveryZone: 'Chengalpattu Zone',
-    baseOrigin: 'Tambaram Main Branch',
-    preferredDate: '25 Feb 2026',
-    preferredTime: 'Afternoon (12:00 PM - 03:00 PM)',
-    notes: 'Routine water purifier maintenance and TDS health check.',
-    status: 'requested',
-    createdAt: '2026-02-20T14:15:00Z',
-    updatedAt: '2026-02-20T14:15:00Z',
-  },
-];
-
 export default function MyBookingsScreen() {
   const { colors, isDark } = useTheme();
   const styles = useThemedStyles(getStyles);
@@ -114,7 +64,7 @@ export default function MyBookingsScreen() {
 
   const fetchBookings = useCallback(async () => {
     if (!user) {
-      setBookings(DEMO_BOOKINGS);
+      setBookings([]);
       setLoading(false);
       return;
     }
@@ -145,14 +95,13 @@ export default function MyBookingsScreen() {
           );
         }
 
-        // If user has bookings in Firestore, show them; otherwise fallback to demo if newly created
-        setBookings(list.length > 0 ? list : DEMO_BOOKINGS);
+        setBookings(list);
       } else {
-        setBookings(DEMO_BOOKINGS);
+        setBookings([]);
       }
     } catch (err) {
       console.warn('Could not fetch service bookings from Firestore:', err);
-      setBookings(DEMO_BOOKINGS);
+      setBookings([]);
     } finally {
       setLoading(false);
     }
@@ -293,9 +242,9 @@ export default function MyBookingsScreen() {
           >
             <Ionicons name="person-circle-outline" size={24} color={colors.primary} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.guestNoticeTitle}>Sign in to view your real appointments</Text>
+              <Text style={styles.guestNoticeTitle}>Sign in to view your appointments</Text>
               <Text style={styles.guestNoticeText}>
-                Showing sample bookings. Sign in to link live appointments.
+                Your appointments appear here after you sign in.
               </Text>
             </View>
             <Text style={styles.guestNoticeAction}>Sign In</Text>

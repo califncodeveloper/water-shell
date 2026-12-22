@@ -7,7 +7,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut as fbSignOut, type User } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from './firebase';
 
 interface AdminAuthState {
@@ -32,17 +32,6 @@ export function useAdminAuth() {
   return useContext(AuthContext);
 }
 
-function isDesignatedAdmin(email?: string | null): boolean {
-  if (!email) return false;
-  const normalized = email.toLowerCase().trim();
-  return (
-    normalized === 'admin@aquapure.com' ||
-    normalized.startsWith('admin@') ||
-    normalized.includes('+admin@') ||
-    normalized.endsWith('@aquapure.com')
-  );
-}
-
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -53,14 +42,14 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       if (fbUser) {
         setUser(fbUser);
-        let hasAdminRole = isDesignatedAdmin(fbUser.email);
+        let hasAdminRole = false;
         try {
           const userDoc = await getDoc(doc(db, 'users', fbUser.uid));
           if (userDoc.exists() && userDoc.data().role === 'admin') {
             hasAdminRole = true;
           }
         } catch {
-          // If Firestore is locked or offline, fallback to designated email check
+          // Profile unreadable: not an admin
         }
         setIsAdmin(hasAdminRole);
       } else {
@@ -78,24 +67,15 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     setError(null);
     try {
       const creds = await signInWithEmailAndPassword(auth, email, password);
-      let hasAdminRole = isDesignatedAdmin(creds.user.email);
+      let hasAdminRole = false;
 
       try {
         const userDoc = await getDoc(doc(db, 'users', creds.user.uid));
         if (userDoc.exists() && userDoc.data().role === 'admin') {
           hasAdminRole = true;
-        } else if (hasAdminRole && (!userDoc.exists() || userDoc.data().role !== 'admin')) {
-          // Sync role to Firestore if possible
-          await setDoc(doc(db, 'users', creds.user.uid), {
-            uid: creds.user.uid,
-            email: creds.user.email,
-            displayName: 'AquaPure Administrator',
-            role: 'admin',
-            updatedAt: new Date().toISOString(),
-          }, { merge: true }).catch(() => {});
         }
       } catch {
-        // If Firestore read fails, rely on designated admin status
+        // Profile unreadable: not an admin
       }
 
       if (!hasAdminRole) {

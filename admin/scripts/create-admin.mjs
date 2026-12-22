@@ -46,7 +46,11 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const email = process.argv[2] || 'admin@aquapure.com';
-const password = process.argv[3] || 'Admin@123456';
+const password = process.argv[3];
+if (!password) {
+  console.error('Usage: node admin/scripts/create-admin.mjs <email> <password>');
+  process.exit(1);
+}
 
 async function main() {
   console.log(`Connecting to Firebase (${firebaseConfig.projectId})...`);
@@ -89,7 +93,6 @@ async function main() {
     console.log(`\n🎉 Admin account is ready!`);
     console.log(`-----------------------------------`);
     console.log(`Email:    ${email}`);
-    console.log(`Password: ${password}`);
     console.log(`-----------------------------------`);
     process.exit(0);
   } catch (dbErr) {

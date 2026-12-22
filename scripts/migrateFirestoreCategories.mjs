@@ -43,7 +43,7 @@ async function runMigration() {
   console.log('═══════════════════════════════════════════════════════════════════');
 
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@aquapure.com';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@123456';
+  const adminPassword = process.env.ADMIN_PASSWORD;
 
   console.log(`Authenticating as verified admin (${adminEmail})...`);
   await signInWithEmailAndPassword(auth, adminEmail, adminPassword);

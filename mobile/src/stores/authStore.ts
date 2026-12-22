@@ -10,9 +10,12 @@ import {
   signOut as fbSignOut,
   onAuthStateChanged,
   updateProfile,
+  deleteUser,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
   User as FirebaseUser,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { auth, db } from '@/services/firebase';
 import { UserProfile, UserRole, DealerStatus, Address, Product, ServiceType, CartItem } from '@/types';
 import { useCartStore } from './cartStore';
@@ -73,6 +76,7 @@ interface AuthState {
     gstNumber?: string;
   }) => Promise<{ success: boolean; error?: string }>;
   signOut: () => Promise<void>;
+  deleteAccount: (password: string) => Promise<{ success: boolean; error?: string }>;
   refreshProfile: () => Promise<void>;
   updateUserProfile: (params: { displayName?: string; phone?: string }) => Promise<{ success: boolean; error?: string }>;
   saveAddress: (address: Address) => Promise<{ success: boolean; error?: string }>;
@@ -349,6 +353,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       });
       useCartStore.getState().syncDealerPrices(false);
       useCheckoutStore.getState().syncDealerPrices(false);
+    }
+  },
+
+  deleteAccount: async (password) => {
+    const currentUser = auth.currentUser;
+    if (!currentUser?.email) return { success: false, error: 'Not signed in' };
+    try {
+      // Re-check the password first, so deleteUser cannot fail after the profile is gone.
+      await reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentUser.email, password));
+      await deleteDoc(doc(db, 'users', currentUser.uid));
+      await deleteUser(currentUser);
+      useCartStore.getState().clearCart();
+      return { success: true };
+    } catch (err: unknown) {
+      const code = (err as { code?: string }).code;
+      const msg =
+        code === 'auth/invalid-credential' || code === 'auth/wrong-password'
+          ? 'Incorrect password.'
+          : 'Could not delete the account. Check your connection and try again.';
+      return { success: false, error: msg };
     }
   },
 

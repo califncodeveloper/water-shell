@@ -23,9 +23,6 @@ async function isTrustedAdminRequest(db, auth) {
   if (!auth || !auth.uid) return false;
   const token = auth.token || {};
   if (token.role === 'admin') return true;
-  if (token.email_verified === true && typeof token.email === 'string' && /^[a-zA-Z0-9._%+-]+@aquapure\.com$/.test(token.email)) {
-    return true;
-  }
   const userSnap = await db.collection('users').doc(auth.uid).get();
   return userSnap.exists && userSnap.get('role') === 'admin';
 }

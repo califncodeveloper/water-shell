@@ -54,78 +54,6 @@ import {
   ORDER_STAGES,
 } from '@/utils/orderUtils';
 
-// Fallback demo orders for offline or demo testing
-const FALLBACK_ORDERS: Record<string, Order> = {
-  'ORD-892144': {
-    id: 'ORD-892144',
-    orderType: 'customer',
-    customerId: 'cust-1',
-    items: [
-      {
-        productId: 'pur-001',
-        name: 'AquaPure Grand RO+UV+UF+Alkaline',
-        imageUrl: 'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?auto=format&fit=crop&w=600&q=80',
-        price: 14999,
-        quantity: 1,
-      },
-    ],
-    subtotal: 14999,
-    total: 14999,
-    shippingAddress: {
-      id: 'addr-1',
-      label: 'Home',
-      fullName: 'Rahul Sharma',
-      phone: '+91 98765 43210',
-      addressLine1: 'Flat 402, Royal Palms, Link Road',
-      city: 'Mumbai',
-      state: 'Maharashtra',
-      pincode: '400053',
-    },
-    paymentProvider: 'demo_upi',
-    paymentStatus: 'test_success',
-    paymentReference: 'UPI-TXN-84910284',
-    orderStatus: 'shipped',
-    courierName: 'AquaPure Logistics Express',
-    trackingNumber: 'AQ-EXP-992014',
-    createdAt: '2026-02-18T14:30:00Z',
-    updatedAt: '2026-02-19T09:00:00Z',
-  },
-  'ORD-761203': {
-    id: 'ORD-761203',
-    orderType: 'customer',
-    customerId: 'cust-1',
-    items: [
-      {
-        productId: 'flt-007',
-        name: 'Complete RO Annual Maintenance Service Kit (6-in-1)',
-        imageUrl: 'https://images.unsplash.com/photo-1585837575652-267c041d77d4?auto=format&fit=crop&w=600&q=80',
-        price: 1699,
-        quantity: 2,
-      },
-    ],
-    subtotal: 3398,
-    total: 3398,
-    shippingAddress: {
-      id: 'addr-1',
-      label: 'Home',
-      fullName: 'Rahul Sharma',
-      phone: '+91 98765 43210',
-      addressLine1: 'Flat 402, Royal Palms, Link Road',
-      city: 'Mumbai',
-      state: 'Maharashtra',
-      pincode: '400053',
-    },
-    paymentProvider: 'cash_on_delivery',
-    paymentStatus: 'pending',
-    paymentReference: 'COD-PENDING',
-    orderStatus: 'placed',
-    courierName: 'AquaPure Logistics',
-    trackingNumber: 'AQ-STD-304192',
-    createdAt: '2026-02-21T11:15:00Z',
-    updatedAt: '2026-02-21T11:15:00Z',
-  },
-};
-
 export default function OrderDetailsScreen() {
   const { colors, isDark } = useTheme();
   const styles = useThemedStyles(getStyles);
@@ -174,17 +102,6 @@ export default function OrderDetailsScreen() {
           }
         } catch (qErr) {
           console.warn('Firestore query by orderNumber notice:', qErr);
-        }
-      }
-
-      if (!foundOrder) {
-        // Check fallback demo orders
-        if (FALLBACK_ORDERS[targetId]) {
-          foundOrder = FALLBACK_ORDERS[targetId];
-        } else {
-          // If ID matches clean prefix
-          const match = Object.values(FALLBACK_ORDERS).find((o) => o.id === targetId);
-          if (match) foundOrder = match;
         }
       }
 

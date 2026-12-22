@@ -3,7 +3,7 @@
  * Covers all 5 categories with authentic water purification specifications and dual customer/dealer pricing (INR).
  */
 
-import { Product, ProductCategory } from '@/types';
+import type { Product, ProductCategory } from '@/types';
 
 export interface CategoryInfo {
   id: ProductCategory;

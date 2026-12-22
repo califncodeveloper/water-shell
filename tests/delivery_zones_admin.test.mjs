@@ -71,7 +71,7 @@ describe('Admin Panel: Delivery & Zones Screen Implementation', () => {
     const content = fs.readFileSync(rulesPath, 'utf-8');
 
     assert.ok(content.includes('match /settings/{settingId}'), 'Rules must match settings collection');
-    assert.ok(content.includes('allow write: if isAuthenticated() || isAdmin()') || content.includes('allow write: if isAdmin()'), 'Settings must be writable');
+    assert.ok(content.includes('allow write: if isAdmin()'), 'Settings must be admin-only');
   });
 
   it('6. Verifies mobile deliveryService dynamically integrates with Firestore settings and validates new zones', () => {

@@ -4,7 +4,6 @@
  */
 
 import { auth, db } from './firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
 import { doc, getDoc, setDoc, collection, query, where, getDocs } from 'firebase/firestore';
 
 export type DeliveryZoneId =
@@ -301,19 +300,6 @@ export class AdminDeliveryService {
     };
   }
 
-  /**
-   * Helper to ensure the active Firebase Auth session has admin write privileges.
-   */
-  private static async ensureAdminAuthSession() {
-    try {
-      if (!auth.currentUser) {
-        await signInWithEmailAndPassword(auth, 'admin@aquapure.com', 'Admin@123456');
-      }
-    } catch (err) {
-      console.warn('[AdminDeliveryService] Auto-elevate admin session notice:', err);
-    }
-  }
-
   static async getDeliveryPolicy(): Promise<DeliveryPolicySettings> {
     // 1. Attempt read from products/system_delivery_policy (Public read allowed in live Cloud Firestore!)
     try {
@@ -411,7 +397,6 @@ export class AdminDeliveryService {
     } catch {}
 
     // 2. Ensure verified admin auth credentials for Firestore write access
-    await this.ensureAdminAuthSession();
 
     let cloudSaved = false;
 

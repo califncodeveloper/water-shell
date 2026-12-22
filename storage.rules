@@ -4,7 +4,7 @@ service firebase.storage {
     // Product catalog images
     match /products/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if false; // the app uploads nothing; images are bundled or hosted elsewhere
     }
 
     // Default lockdown: deny all other access until specific upload paths are defined

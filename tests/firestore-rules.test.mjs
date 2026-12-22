@@ -334,8 +334,8 @@ describe('AquaPure Firestore Security Rules', () => {
     });
 
     // ── DELETE ──
-    it('FAIL: user cannot delete their own profile', async () => {
-      const db = authedDb('new-customer');
+    it('FAIL: user cannot delete another profile', async () => {
+      const db = authedDb('customer-2');
       await assertFails(db.doc('users/new-customer').delete());
     });
 
@@ -1029,9 +1029,9 @@ describe('AquaPure Firestore Security Rules', () => {
       }));
     });
 
-    it('PASS: admin authenticated via verified domain email (@aquapure.com) can access resources', async () => {
+    it('FAIL: a verified @aquapure.com email alone is not an admin', async () => {
       const db = authedDb('staff-user', { email: 'staff@aquapure.com' });
-      await assertSucceeds(db.collection('orders').get());
+      await assertFails(db.collection('orders').get());
     });
   });
 
@@ -1060,9 +1060,9 @@ describe('AquaPure Firestore Security Rules', () => {
       await assertSucceeds(db.doc('legacy_customers/lc_2').set({ ...legacy, phone: '+919876543211' }));
     });
 
-    it('PASS: verified @aquapure.com email can read legacy customers', async () => {
+    it('FAIL: verified @aquapure.com email without the admin role cannot read legacy customers', async () => {
       const db = authedDb('staff-verified', { email: 'staff@aquapure.com', email_verified: true });
-      await assertSucceeds(db.doc('legacy_customers/lc_1').get());
+      await assertFails(db.doc('legacy_customers/lc_1').get());
     });
 
     it('FAIL: unverified @aquapure.com email cannot read legacy customer PII', async () => {
@@ -1104,6 +1104,35 @@ describe('AquaPure Firestore Security Rules', () => {
         userId: 'customer-1', status: 'requested', serviceType: 'leakage',
         dealerSms: { status: 'sent' },
       }));
+    });
+  });
+
+  describe('Account deletion and settings', () => {
+    before(async () => {
+      await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        const db = ctx.firestore();
+        await db.doc('users/del-me').set({ role: 'customer' });
+        await db.doc('users/blocked').set({ role: 'customer', isActive: false });
+      });
+    });
+
+    it('PASS: owner can delete own profile; FAIL: another user or a deactivated one', async () => {
+      await assertFails(authedDb('customer-2').doc('users/del-me').delete());
+      await assertFails(authedDb('blocked').doc('users/blocked').delete());
+      await assertSucceeds(authedDb('del-me').doc('users/del-me').delete());
+    });
+
+    it('FAIL: a signed-in customer cannot change settings', async () => {
+      await assertFails(authedDb('customer-2').doc('settings/delivery_policy').set({ x: 1 }));
+    });
+  });
+
+  describe('Contact requests', () => {
+    const msg = { userId: null, fullName: 'Test Person', mobileNumber: '9999999999', subject: 'Hi', message: 'Hello', status: 'new' };
+    it('PASS: a visitor can submit; FAIL: cannot read or preset admin fields', async () => {
+      await assertSucceeds(unauthDb().doc('contact_requests/c1').set(msg));
+      await assertFails(unauthDb().doc('contact_requests/c1').get());
+      await assertFails(unauthDb().doc('contact_requests/c2').set({ ...msg, status: 'closed' }));
     });
   });
 });

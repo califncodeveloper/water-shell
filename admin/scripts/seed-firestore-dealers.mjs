@@ -131,7 +131,7 @@ const DEALERS_TO_SYNC = [
 
 async function syncDealers() {
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@aquapure.com';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@123456';
+  const adminPassword = process.env.ADMIN_PASSWORD;
   console.log(`Authenticating as admin (${adminEmail})...`);
   await signInWithEmailAndPassword(auth, adminEmail, adminPassword);
   console.log('Authenticated! Syncing dealers to Firestore users collection...');

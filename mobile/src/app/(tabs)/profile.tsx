@@ -16,6 +16,7 @@ import {
   Modal,
   KeyboardAvoidingView,
   Platform,
+  Linking,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -84,6 +85,7 @@ export default function ProfileScreen() {
     isDealer,
     isDealerApproved,
     signOut,
+    deleteAccount,
     initialize,
     refreshProfile,
     updateUserProfile,
@@ -96,6 +98,33 @@ export default function ProfileScreen() {
   const [editPhone, setEditPhone] = useState('');
   const [editSaving, setEditSaving] = useState(false);
   const [editError, setEditError] = useState('');
+
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  const closeDeleteModal = () => {
+    setDeleteModalVisible(false);
+    setDeletePassword('');
+    setDeleteError('');
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!deletePassword) {
+      setDeleteError('Enter your password to confirm.');
+      return;
+    }
+    setDeleting(true);
+    const res = await deleteAccount(deletePassword);
+    setDeleting(false);
+    if (res.success) {
+      closeDeleteModal();
+      showToast({ title: 'Account Deleted', message: 'Your account has been deleted.', type: 'info' });
+    } else {
+      setDeleteError(res.error || 'Could not delete the account.');
+    }
+  };
 
   const handleRefresh = useCallback(async () => {
     if (user) {
@@ -560,11 +589,10 @@ export default function ProfileScreen() {
             )}
             <MenuItem
               icon="shield-checkmark-outline"
-              label="Privacy & Terms"
+              label="Privacy Policy"
               onPress={() => {
-                Alert.alert(
-                  'Privacy & Warranty Terms',
-                  'Your personal information is secure with Water Shell. All water purifiers and genuine parts include official manufacturer warranty.'
+                Linking.openURL('https://portfolio-califncodeveloper.vercel.app/privacy-policy').catch(() =>
+                  Alert.alert('Privacy Policy', 'Could not open the page. Please try again.')
                 );
               }}
             />
@@ -596,6 +624,16 @@ export default function ProfileScreen() {
           >
             <Ionicons name="log-out-outline" size={18} color={colors.error} />
             <Text style={[styles.signOutText, { color: colors.error }]}>Sign Out</Text>
+          </TouchableOpacity>
+        )}
+
+        {isAuthenticated && (
+          <TouchableOpacity
+            style={{ alignSelf: 'center', padding: spacing.md }}
+            onPress={() => setDeleteModalVisible(true)}
+            accessibilityRole="button"
+          >
+            <Text style={{ color: colors.error, textDecorationLine: 'underline' }}>Delete Account</Text>
           </TouchableOpacity>
         )}
 
@@ -670,6 +708,37 @@ export default function ProfileScreen() {
                 onPress={handleSaveProfile}
                 style={{ flex: 1 }}
               />
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      <Modal visible={deleteModalVisible} transparent animationType="fade" onRequestClose={closeDeleteModal}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.modalOverlay}
+        >
+          <View style={[styles.modalCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>Delete Account</Text>
+            <Text style={[styles.modalSubtitle, { color: colors.textSecondary, marginVertical: spacing.sm }]}>
+              This permanently deletes your login and profile. Past orders and service records are kept for business records.
+            </Text>
+            {deleteError ? (
+              <View style={styles.modalErrorBox}>
+                <Ionicons name="alert-circle" size={16} color={colors.error} />
+                <Text style={styles.modalErrorText}>{deleteError}</Text>
+              </View>
+            ) : null}
+            <Input
+              label="Password"
+              value={deletePassword}
+              onChangeText={setDeletePassword}
+              secureTextEntry
+              autoCapitalize="none"
+            />
+            <View style={styles.modalActionRow}>
+              <Button title="Cancel" variant="secondary" onPress={closeDeleteModal} style={{ flex: 1 }} />
+              <Button title="Delete" variant="primary" loading={deleting} onPress={handleDeleteAccount} style={{ flex: 1 }} />
             </View>
           </View>
         </KeyboardAvoidingView>

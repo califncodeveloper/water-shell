@@ -49,76 +49,6 @@ import {
   ORDER_STAGES,
 } from '@/utils/orderUtils';
 
-// Realistic sample orders for demo and offline fallback
-const DEMO_ORDERS: Order[] = [
-  {
-    id: 'ORD-892144',
-    orderType: 'customer',
-    customerId: 'cust-1',
-    items: [
-      {
-        productId: 'pur-001',
-        name: 'AquaPure Grand RO+UV+UF+Alkaline',
-        imageUrl: 'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?auto=format&fit=crop&w=600&q=80',
-        price: 14999,
-        quantity: 1,
-      },
-    ],
-    subtotal: 14999,
-    total: 14999,
-    shippingAddress: {
-      id: 'addr-1',
-      label: 'Home',
-      fullName: 'Rahul Sharma',
-      phone: '+91 98765 43210',
-      addressLine1: 'Flat 402, Royal Palms, Link Road',
-      city: 'Mumbai',
-      state: 'Maharashtra',
-      pincode: '400053',
-    },
-    paymentProvider: 'demo_upi',
-    paymentStatus: 'test_success',
-    orderStatus: 'shipped',
-    courierName: 'AquaPure Logistics Express',
-    trackingNumber: 'AQ-EXP-992014',
-    createdAt: '2026-02-18T14:30:00Z',
-    updatedAt: '2026-02-19T09:00:00Z',
-  },
-  {
-    id: 'ORD-761203',
-    orderType: 'customer',
-    customerId: 'cust-1',
-    items: [
-      {
-        productId: 'flt-007',
-        name: 'Complete RO Annual Maintenance Service Kit (6-in-1)',
-        imageUrl: 'https://images.unsplash.com/photo-1585837575652-267c041d77d4?auto=format&fit=crop&w=600&q=80',
-        price: 1699,
-        quantity: 2,
-      },
-    ],
-    subtotal: 3398,
-    total: 3398,
-    shippingAddress: {
-      id: 'addr-1',
-      label: 'Home',
-      fullName: 'Rahul Sharma',
-      phone: '+91 98765 43210',
-      addressLine1: 'Flat 402, Royal Palms, Link Road',
-      city: 'Mumbai',
-      state: 'Maharashtra',
-      pincode: '400053',
-    },
-    paymentProvider: 'cash_on_delivery',
-    paymentStatus: 'pending',
-    orderStatus: 'placed',
-    courierName: 'AquaPure Logistics',
-    trackingNumber: 'AQ-STD-304192',
-    createdAt: '2026-02-21T11:15:00Z',
-    updatedAt: '2026-02-21T11:15:00Z',
-  },
-];
-
 type FilterType = 'all' | 'active' | 'completed';
 
 export default function OrdersScreen() {
@@ -137,8 +67,7 @@ export default function OrdersScreen() {
   const fetchUserOrders = useCallback(async () => {
     setError(null);
     if (!user) {
-      // Demo / Guest mode: use realistic sample orders
-      setOrders(DEMO_ORDERS);
+      setOrders([]);
       setLoading(false);
       return;
     }
@@ -371,16 +300,6 @@ export default function OrdersScreen() {
             />
           }
         >
-          {/* Guest / Demo Notice Banner if not logged in */}
-          {!user && (
-            <View style={styles.demoNoticeBanner}>
-              <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
-              <Text style={styles.demoNoticeText}>
-                Previewing sample orders. Sign in to view and track your account orders.
-              </Text>
-            </View>
-          )}
-
           {/* Technician Appointments Banner */}
           <View style={styles.serviceBanner}>
             <View style={styles.serviceBannerIcon}>
@@ -418,6 +337,14 @@ export default function OrdersScreen() {
                   description="Your delivered and past orders will appear here."
                   actionLabel="View Active Orders"
                   onAction={() => setSelectedFilter('active')}
+                />
+              ) : !user ? (
+                <EmptyState
+                  icon="🔒"
+                  title="Sign In to See Orders"
+                  description="Sign in to view and track your orders."
+                  actionLabel="Sign In"
+                  onAction={() => router.push('/auth/login')}
                 />
               ) : (
                 <EmptyState
@@ -733,24 +660,6 @@ const getStyles = (colors: ThemeColors, isDark: boolean) =>
     scrollContent: {
       padding: spacing.lg,
       gap: spacing.lg,
-    },
-    demoNoticeBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.sm,
-      backgroundColor: isDark ? '#2D200E' : '#FEF3C7',
-      borderRadius: radius.md,
-      paddingVertical: spacing.sm,
-      paddingHorizontal: spacing.md,
-      borderWidth: 1,
-      borderColor: isDark ? '#4D3618' : '#FDE68A',
-    },
-    demoNoticeText: {
-      ...typography.bodySmall,
-      color: colors.text,
-      fontSize: 11,
-      flex: 1,
-      lineHeight: 16,
     },
     serviceBanner: {
       flexDirection: 'row',
