@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — SMS reminder date rules (pure).
+ * Water Shell Admin — SMS reminder date rules (pure).
  * Mirrors functions/services/smsLogic.js; parity is covered by tests/sms_reminders.test.mjs.
  */
 

@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Order Push Notification Service
+ * Water Shell Admin — Order Push Notification Service
  *
  * Dispatches push notifications for order lifecycle status transitions:
  * - Order Placed ('placed')

@@ -1,5 +1,5 @@
 /**
- * AquaPure — Mobile Dealer Application Screen
+ * Water Shell — Mobile Dealer Application Screen
  * Route: /auth/dealer-register
  */
 

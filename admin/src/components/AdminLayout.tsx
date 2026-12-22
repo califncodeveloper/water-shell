@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Sidebar Layout
+ * Water Shell Admin — Sidebar Layout
  * Follows DESIGN.md §7 Admin Dashboard Guidance
  */
 

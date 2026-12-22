@@ -1,5 +1,5 @@
 /**
- * AquaPure Firebase Functions — Idempotent Order & Transaction Service
+ * Water Shell Firebase Functions — Idempotent Order & Transaction Service
  */
 
 class OrderService {

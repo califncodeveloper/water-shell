@@ -412,7 +412,7 @@ export class AdminDeliveryService {
         dealerServicedCategories: policy.dealerServicedCategories || ['booster-pumps', 'smps-power-units', 'water-treatment-accessories-filters', 'water-pumps', 'filters-cartridges', 'spare-parts-accessories', 'bottles-storage'],
         notes: policy.notes || '',
         updatedAt: new Date().toISOString(),
-        updatedBy: adminEmail || auth.currentUser?.email || 'admin@aquapure.com',
+        updatedBy: adminEmail || auth.currentUser?.email || 'admin@watershell.app',
       };
       await setDoc(doc(db, 'products', 'system_delivery_policy'), payload, { merge: true });
       cloudSaved = true;

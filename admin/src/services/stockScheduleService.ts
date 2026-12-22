@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Firestore operations for scheduled stock changes.
+ * Water Shell Admin — Firestore operations for scheduled stock changes.
  * Every mutation runs in a transaction on the product document, so concurrent admins,
  * multiple tabs and the due-time timer cannot double-apply or lose a schedule.
  */

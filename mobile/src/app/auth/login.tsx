@@ -1,5 +1,5 @@
 /**
- * AquaPure — Mobile Sign In Screen
+ * Water Shell — Mobile Sign In Screen
  * Route: /auth/login
  */
 

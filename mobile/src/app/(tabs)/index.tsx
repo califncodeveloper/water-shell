@@ -1,5 +1,5 @@
 /**
- * AquaPure — Home Screen (redesigned)
+ * Water Shell — Home Screen (redesigned)
  * Follows DESIGN.md §6.2 Home Screen layout
  * Powered by live catalog products
  *

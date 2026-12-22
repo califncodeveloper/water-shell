@@ -1,5 +1,5 @@
 /**
- * AquaPure Firebase Functions — Server-Side Pricing & Inventory Validation
+ * Water Shell Firebase Functions — Server-Side Pricing & Inventory Validation
  */
 
 const fs = require('fs');

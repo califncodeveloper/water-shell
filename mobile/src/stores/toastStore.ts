@@ -1,5 +1,5 @@
 /**
- * AquaPure — Global Toast Store (Zustand)
+ * Water Shell — Global Toast Store (Zustand)
  * Manages toast notifications with cross-platform support:
  * - Native Android ToastAndroid for OS-level feedback
  * - In-app animated toast banner for rich UI and cross-screen persistence

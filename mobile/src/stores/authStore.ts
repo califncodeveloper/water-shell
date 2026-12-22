@@ -1,5 +1,5 @@
 /**
- * AquaPure — Mobile Auth Store (Zustand)
+ * Water Shell — Mobile Auth Store (Zustand)
  * Manages user session, role, and Firestore user profile.
  */
 

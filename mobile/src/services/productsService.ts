@@ -1,5 +1,5 @@
 /**
- * AquaPure — Products Service
+ * Water Shell — Products Service
  *
  * Implements offline-first data access:
  * Returns products from local SEED_PRODUCTS if Firestore is unconfigured/empty,

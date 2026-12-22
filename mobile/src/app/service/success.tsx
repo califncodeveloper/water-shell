@@ -1,5 +1,5 @@
 /**
- * AquaPure — Service Booking Confirmation Screen
+ * Water Shell — Service Booking Confirmation Screen
  * Route: /service/success
  */
 

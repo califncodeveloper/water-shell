@@ -1,5 +1,5 @@
 /**
- * AquaPure — Authoritative Synchronized Catalog Products Dataset
+ * Water Shell — Authoritative Synchronized Catalog Products Dataset
  * Covers all 5 categories with authentic water purification specifications and dual customer/dealer pricing (INR).
  */
 

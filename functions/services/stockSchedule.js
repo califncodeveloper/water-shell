@@ -1,5 +1,5 @@
 /**
- * AquaPure Functions — Scheduled stock derivation (read-side only).
+ * Water Shell Functions — Scheduled stock derivation (read-side only).
  *
  * Mirrors admin/src/services/stockSchedule.ts and mobile/src/services/stockSchedule.ts
  * (parity: tests/stock_schedule.test.mjs). Cart validation derives effective stock on every call;

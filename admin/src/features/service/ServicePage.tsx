@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Service & Maintenance Help Desk
+ * Water Shell Admin — Service & Maintenance Help Desk
  * 100% Live Real-Time Data from Cloud Firestore.
  * Dispatches technicians, updates service states, records resolution notes, zero mock data.
  */

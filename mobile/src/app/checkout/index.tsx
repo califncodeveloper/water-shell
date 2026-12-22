@@ -1,5 +1,5 @@
 /**
- * AquaPure — Checkout Screen
+ * Water Shell — Checkout Screen
  * Route: /checkout
  *
  * Implements:

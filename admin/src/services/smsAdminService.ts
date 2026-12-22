@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — SMS reminders & outbox (read/manage). Sending happens only server-side.
+ * Water Shell Admin — SMS reminders & outbox (read/manage). Sending happens only server-side.
  */
 
 import { collection, doc, getDocs, limit, onSnapshot, orderBy, query, updateDoc, where, writeBatch } from 'firebase/firestore';

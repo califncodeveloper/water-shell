@@ -1,5 +1,5 @@
 /**
- * AquaPure — Status Badge Component
+ * Water Shell — Status Badge Component
  * Follows DESIGN.md §5 Status Badges with dynamic light/dark theming.
  */
 

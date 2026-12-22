@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Reports & Analytics Desk
+ * Water Shell Admin — Reports & Analytics Desk
  * 100% Live Real-Time Data from Cloud Firestore.
  * Financial summaries, top-selling products, category sales breakdown, and CSV export.
  */

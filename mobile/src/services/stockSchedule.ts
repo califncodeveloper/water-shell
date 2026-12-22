@@ -1,5 +1,5 @@
 /**
- * AquaPure — Scheduled stock changes (read-side derivation only).
+ * Water Shell — Scheduled stock changes (read-side derivation only).
  *
  * Admins schedule signed unit deltas on the product document (`stockSchedules`).
  * A due delta may not yet be written to `stock`/`stockStatus` (the admin screens and the

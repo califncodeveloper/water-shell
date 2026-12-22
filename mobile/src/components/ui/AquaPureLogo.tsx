@@ -1,7 +1,7 @@
 /**
- * AquaPure — Official Logo Component
+ * Water Shell — Official Logo Component
  *
- * Renders the official AquaPure emblem + wordmark with strictly maintained
+ * Renders the official Water Shell emblem + wordmark with strictly maintained
  * 3:2 (1.5) aspect ratio, ensuring zero distortion, zero squishing, and
  * no cropping on any screen size.
  */

@@ -1,5 +1,5 @@
 /**
- * AquaPure — Automatic Push Notification Service for Order Lifecycle
+ * Water Shell — Automatic Push Notification Service for Order Lifecycle
  *
  * Implements:
  * 1. Complete order lifecycle notification dispatch:
@@ -68,13 +68,13 @@ function buildNotificationMessage({
       return {
         title: 'Order Placed Successfully! 💧',
         body: formattedTotal
-          ? `Your AquaPure order ${cleanNum} for ${formattedTotal} has been placed. We're getting it ready!`
-          : `Your AquaPure order ${cleanNum} has been placed. We're getting it ready!`,
+          ? `Your Water Shell order ${cleanNum} for ${formattedTotal} has been placed. We're getting it ready!`
+          : `Your Water Shell order ${cleanNum} has been placed. We're getting it ready!`,
       };
     case 'confirmed':
       return {
         title: 'Order Confirmed! ✅',
-        body: `Your AquaPure order ${cleanNum} has been confirmed and is being prepped for dispatch.`,
+        body: `Your Water Shell order ${cleanNum} has been confirmed and is being prepped for dispatch.`,
       };
     case 'shipped': {
       let courierDetails = '';
@@ -93,7 +93,7 @@ function buildNotificationMessage({
     case 'delivered':
       return {
         title: 'Order Delivered! 🎉',
-        body: `Your AquaPure order ${cleanNum} has been delivered. Thank you for choosing pure, healthy water!`,
+        body: `Your Water Shell order ${cleanNum} has been delivered. Thank you for choosing pure, healthy water!`,
       };
     default:
       return {

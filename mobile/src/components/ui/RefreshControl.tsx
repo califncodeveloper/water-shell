@@ -23,7 +23,7 @@ export interface AppRefreshControlProps extends Partial<NativeRefreshControlProp
 }
 
 /**
- * Standard Pull-To-Refresh component adhering to AquaPure design tokens.
+ * Standard Pull-To-Refresh component adhering to Water Shell design tokens.
  * Adapts automatically to Light and Dark modes.
  */
 export function AppRefreshControl({

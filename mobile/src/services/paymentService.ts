@@ -1,5 +1,5 @@
 /**
- * AquaPure — Payment Service (Firebase Cloud Functions + Razorpay Test Mode)
+ * Water Shell — Payment Service (Firebase Cloud Functions + Razorpay Test Mode)
  *
  * Implements client-side integration using Firebase Cloud Functions:
  * 1. createRazorpayOrder — Callable Cloud Function for authoritative pricing & Razorpay order

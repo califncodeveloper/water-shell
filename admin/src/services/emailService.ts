@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Transactional Email Service
+ * Water Shell Admin — Transactional Email Service
  * Sends automated, attractive confirmation emails directly from
  * s83931694@gmail.com via Firebase Cloud Functions / Gmail SMTP.
  * Fully supports regular customer and authenticated wholesale dealer orders.
@@ -126,7 +126,7 @@ export function buildOrderPlacedHtml(params: SendOrderConfirmationParams): strin
     itemsRowsHtml = `
       <tr>
         <td colspan="4" style="padding:10px 8px;font-size:13px;color:#0F172A;">
-          ${params.itemsSummary || 'AquaPure Purifier & Accessories'}
+          ${params.itemsSummary || 'Water Shell Purifier & Accessories'}
         </td>
       </tr>`;
   }
@@ -260,7 +260,7 @@ export function buildOrderPlacedText(params: SendOrderConfirmationParams): strin
       )
       .join('\n\n');
   } else {
-    itemsText = `• ${params.itemsSummary || 'AquaPure Purifier & Accessories'}`;
+    itemsText = `• ${params.itemsSummary || 'Water Shell Purifier & Accessories'}`;
   }
 
   return `═══════════════════════════════════════════════════════════
@@ -325,7 +325,7 @@ export function buildOrderDeliveredHtml(params: SendOrderDeliveredParams): strin
   if (params.items && params.items.length > 0) {
     itemsHtml = params.items.map((it) => `<li><strong>${it.name}</strong> (Qty: ${it.quantity}) — ₹${formatCurrency(it.price)}</li>`).join('');
   } else {
-    itemsHtml = `<li>${params.itemsSummary || 'AquaPure Water Purifier Package'}</li>`;
+    itemsHtml = `<li>${params.itemsSummary || 'Water Shell Water Purifier Package'}</li>`;
   }
 
   return `<!DOCTYPE html>
@@ -414,7 +414,7 @@ delivered and confirmed received!
 • Delivered To    : ${params.deliveryAddress}
 • Total Amount    : ₹${total}
 • Payment Status  : ${formatDeliveredPaymentStatusText(params.paymentStatus, params.paymentMethod)}
-• Items           : ${params.itemsSummary || 'AquaPure Purifier Package'}
+• Items           : ${params.itemsSummary || 'Water Shell Purifier Package'}
 
 ───────────────────────────────────────────────────────────
 🛠️ FREE CERTIFIED INSTALLATION & SUPPORT
@@ -469,7 +469,7 @@ export function buildWholesaleOrderPlacedHtml(params: SendOrderConfirmationParam
     itemsRowsHtml = `
       <tr>
         <td colspan="4" style="padding:10px 8px;font-size:13px;color:#0F172A;">
-          ${params.itemsSummary || 'AquaPure Wholesale Consignment'}
+          ${params.itemsSummary || 'Water Shell Wholesale Consignment'}
         </td>
       </tr>`;
   }
@@ -606,7 +606,7 @@ export function buildWholesaleOrderPlacedText(params: SendOrderConfirmationParam
       )
       .join('\n\n');
   } else {
-    itemsText = `• ${params.itemsSummary || 'AquaPure Wholesale Consignment'}`;
+    itemsText = `• ${params.itemsSummary || 'Water Shell Wholesale Consignment'}`;
   }
 
   return `═══════════════════════════════════════════════════════════
@@ -667,7 +667,7 @@ export function buildWholesaleOrderDeliveredHtml(params: SendOrderDeliveredParam
   if (params.items && params.items.length > 0) {
     itemsHtml = params.items.map((it) => `<li><strong>${it.quantity} units — ${it.name}</strong> (Dealer Unit Price: ₹${formatCurrency(it.price)})</li>`).join('');
   } else {
-    itemsHtml = `<li>${params.itemsSummary || 'AquaPure Wholesale Consignment'}</li>`;
+    itemsHtml = `<li>${params.itemsSummary || 'Water Shell Wholesale Consignment'}</li>`;
   }
 
   return `<!DOCTYPE html>
@@ -777,7 +777,7 @@ export class EmailService {
     import.meta.env.VITE_GMAIL_SENDER || 's83931694@gmail.com';
 
   /**
-   * Helper to dispatch email via AquaPure Mail Server (port 5055)
+   * Helper to dispatch email via Water Shell Mail Server (port 5055)
    */
   private static async dispatchViaMailServer(payload: any): Promise<boolean> {
     const rawEndpoints = [
@@ -805,7 +805,7 @@ export class EmailService {
         clearTimeout(timeoutId);
         if (res.ok) {
           const json = await res.json();
-          console.log(`[Admin EmailService] Email dispatched successfully via AquaPure Mail Server (${endpoint}):`, json);
+          console.log(`[Admin EmailService] Email dispatched successfully via Water Shell Mail Server (${endpoint}):`, json);
           return true;
         } else {
           const errText = await res.text().catch(() => '');
@@ -848,7 +848,7 @@ export class EmailService {
       type: 'order_placed',
     };
 
-    // 1. Dispatch via AquaPure Mail Server (Gmail SMTP)
+    // 1. Dispatch via Water Shell Mail Server (Gmail SMTP)
     const serverSent = await this.dispatchViaMailServer(payload);
     if (serverSent) return true;
 
@@ -897,7 +897,7 @@ export class EmailService {
       type: 'order_delivered',
     };
 
-    // 1. Dispatch via AquaPure Mail Server (Gmail SMTP)
+    // 1. Dispatch via Water Shell Mail Server (Gmail SMTP)
     const serverSent = await this.dispatchViaMailServer(payload);
     if (serverSent) return true;
 

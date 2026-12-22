@@ -1,5 +1,5 @@
 /**
- * AquaPure — Categories & Catalog Screen
+ * Water Shell — Categories & Catalog Screen
  * Route: /(tabs)/categories
  *
  * Implements:

@@ -1,5 +1,5 @@
 /**
- * AquaPure — Transactional Email Service
+ * Water Shell — Transactional Email Service
  * Sends automated, attractive, invoice-grade confirmation emails
  * directly from s83931694@gmail.com via Firebase Cloud Functions / Gmail SMTP.
  * Fully supports regular customer and authenticated wholesale dealer orders.
@@ -129,7 +129,7 @@ function buildOrderPlacedHtml(params: SendOrderConfirmationParams): string {
     itemsRowsHtml = `
       <tr>
         <td colspan="4" style="padding:10px 8px;font-size:13px;color:#0F172A;">
-          ${params.itemsSummary || 'AquaPure Purifier & Accessories'}
+          ${params.itemsSummary || 'Water Shell Purifier & Accessories'}
         </td>
       </tr>`;
   }
@@ -139,7 +139,7 @@ function buildOrderPlacedHtml(params: SendOrderConfirmationParams): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AquaPure Order Confirmation</title>
+  <title>Water Shell Order Confirmation</title>
 </head>
 <body style="margin:0;padding:0;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1E293B;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F1F5F9;padding:24px 12px;">
@@ -148,7 +148,7 @@ function buildOrderPlacedHtml(params: SendOrderConfirmationParams): string {
         <table role="presentation" width="100%" style="max-width:600px;background-color:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(0,0,0,0.05);" cellspacing="0" cellpadding="0">
           <tr>
             <td style="background:linear-gradient(135deg, #0284C7 0%, #0369A1 100%);padding:28px 24px;text-align:center;color:#FFFFFF;">
-              <div style="font-size:26px;font-weight:800;letter-spacing:1px;margin:0;">💧 AQUAPURE</div>
+              <div style="font-size:26px;font-weight:800;letter-spacing:1px;margin:0;">💧 WATER SHELL</div>
               <div style="font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#BAE6FD;margin-top:4px;">Pure &amp; Healthy Water Guaranteed</div>
             </td>
           </tr>
@@ -163,7 +163,7 @@ function buildOrderPlacedHtml(params: SendOrderConfirmationParams): string {
             <td style="padding:24px 24px 16px;">
               <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#334155;">
                 Hello <strong>${params.toName}</strong>,<br>
-                We have received your AquaPure order! Our warehouse team is preparing your package for safe and prompt dispatch.
+                We have received your Water Shell order! Our warehouse team is preparing your package for safe and prompt dispatch.
               </p>
               <table width="100%" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:12px 16px;margin-bottom:20px;" cellspacing="0" cellpadding="4">
                 <tr>
@@ -225,16 +225,16 @@ function buildOrderPlacedHtml(params: SendOrderConfirmationParams): string {
               <div style="background-color:#EFF6FF;border-left:4px solid #0284C7;border-radius:4px;padding:14px 16px;margin-top:20px;">
                 <div style="font-size:14px;font-weight:700;color:#1E40AF;margin-bottom:4px;">🛠️ Free Certified Installation Included</div>
                 <div style="font-size:13px;color:#3B82F6;line-height:1.5;">
-                  All AquaPure purifiers include complimentary home installation by certified technicians. You can track this order or book an appointment directly from the AquaPure mobile app at any time!
+                  All Water Shell purifiers include complimentary home installation by certified technicians. You can track this order or book an appointment directly from the Water Shell mobile app at any time!
                 </div>
               </div>
             </td>
           </tr>
           <tr>
             <td style="background-color:#0F172A;padding:24px;text-align:center;color:#94A3B8;font-size:12px;line-height:1.6;">
-              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">AquaPure — Drink Pure, Live Healthy</div>
-              <div>Customer Care: support@aquapure.com | Helpline: 1800-AQUAPURE</div>
-              <div style="margin-top:8px;font-size:11px;color:#64748B;">© 2026 AquaPure Inc. All rights reserved.</div>
+              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">Water Shell — Drink Pure, Live Healthy</div>
+              <div>Customer Care: support@watershell.in | Helpline: +91 88255 41297</div>
+              <div style="margin-top:8px;font-size:11px;color:#64748B;">© 2026 Water Shell Inc. All rights reserved.</div>
             </td>
           </tr>
         </table>
@@ -263,17 +263,17 @@ function buildOrderPlacedText(params: SendOrderConfirmationParams): string {
       )
       .join('\n\n');
   } else {
-    itemsText = `• ${params.itemsSummary || 'AquaPure Purifier & Accessories'}`;
+    itemsText = `• ${params.itemsSummary || 'Water Shell Purifier & Accessories'}`;
   }
 
   return `═══════════════════════════════════════════════════════════
-                 💧 AQUAPURE WATER PURIFIERS
+                 💧 WATER SHELL WATER PURIFIERS
                Pure & Healthy Water Guaranteed
 ═══════════════════════════════════════════════════════════
 
 Hello ${params.toName},
 
-Thank you for choosing AquaPure! Your order has been placed 
+Thank you for choosing Water Shell! Your order has been placed 
 and confirmed. Below are your complete order details.
 
 ───────────────────────────────────────────────────────────
@@ -309,13 +309,13 @@ Email     : ${params.toEmail}
 🛠️ FREE CERTIFIED INSTALLATION INCLUDED
 ───────────────────────────────────────────────────────────
 Your purchase includes complimentary home installation by 
-certified AquaPure technicians. You can schedule your preferred
-installation date anytime directly in the AquaPure mobile app.
+certified Water Shell technicians. You can schedule your preferred
+installation date anytime directly in the Water Shell mobile app.
 
-Need help? Email support@aquapure.com or call 1800-AQUAPURE.
+Need help? Email support@watershell.in or call +91 88255 41297.
 ═══════════════════════════════════════════════════════════
                  Drink Pure, Stay Healthy!
-                     Team AquaPure
+                     Team Water Shell
 ═══════════════════════════════════════════════════════════`;
 }
 
@@ -328,7 +328,7 @@ function buildOrderDeliveredHtml(params: SendOrderDeliveredParams): string {
   if (params.items && params.items.length > 0) {
     itemsHtml = params.items.map((it) => `<li><strong>${it.name}</strong> (Qty: ${it.quantity}) — ₹${formatCurrency(it.price)}</li>`).join('');
   } else {
-    itemsHtml = `<li>${params.itemsSummary || 'AquaPure Water Purifier Package'}</li>`;
+    itemsHtml = `<li>${params.itemsSummary || 'Water Shell Water Purifier Package'}</li>`;
   }
 
   return `<!DOCTYPE html>
@@ -336,7 +336,7 @@ function buildOrderDeliveredHtml(params: SendOrderDeliveredParams): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AquaPure Order Delivered</title>
+  <title>Water Shell Order Delivered</title>
 </head>
 <body style="margin:0;padding:0;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1E293B;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F1F5F9;padding:24px 12px;">
@@ -345,7 +345,7 @@ function buildOrderDeliveredHtml(params: SendOrderDeliveredParams): string {
         <table role="presentation" width="100%" style="max-width:600px;background-color:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(0,0,0,0.05);" cellspacing="0" cellpadding="0">
           <tr>
             <td style="background:linear-gradient(135deg, #059669 0%, #047857 100%);padding:28px 24px;text-align:center;color:#FFFFFF;">
-              <div style="font-size:26px;font-weight:800;letter-spacing:1px;margin:0;">💧 AQUAPURE</div>
+              <div style="font-size:26px;font-weight:800;letter-spacing:1px;margin:0;">💧 WATER SHELL</div>
               <div style="font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#A7F3D0;margin-top:4px;">Pure &amp; Healthy Water Guaranteed</div>
             </td>
           </tr>
@@ -360,7 +360,7 @@ function buildOrderDeliveredHtml(params: SendOrderDeliveredParams): string {
             <td style="padding:24px 24px 16px;">
               <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#334155;">
                 Hello <strong>${params.toName}</strong>,<br>
-                Your AquaPure order #${params.orderId} has been successfully delivered and confirmed received. Welcome to fresh, crystal-clear, mineral-rich drinking water!
+                Your Water Shell order #${params.orderId} has been successfully delivered and confirmed received. Welcome to fresh, crystal-clear, mineral-rich drinking water!
               </p>
               <div style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;margin-bottom:20px;">
                 <div style="font-size:13px;color:#64748B;">Delivered To:</div>
@@ -375,15 +375,15 @@ function buildOrderDeliveredHtml(params: SendOrderDeliveredParams): string {
               <div style="background-color:#EFF6FF;border-left:4px solid #0284C7;border-radius:4px;padding:16px;margin-bottom:20px;">
                 <div style="font-size:14px;font-weight:700;color:#1E40AF;margin-bottom:4px;">🛠️ Schedule Your Free Installation</div>
                 <div style="font-size:13px;color:#3B82F6;line-height:1.5;">
-                  Need technician setup, TDS calibration, or wall mounting? You can book a certified AquaPure technician directly from the AquaPure mobile app under <strong>Services &gt; Book Technician</strong> at zero extra charge!
+                  Need technician setup, TDS calibration, or wall mounting? You can book a certified Water Shell technician directly from the Water Shell mobile app under <strong>Services &gt; Book Technician</strong> at zero extra charge!
                 </div>
               </div>
             </td>
           </tr>
           <tr>
             <td style="background-color:#0F172A;padding:24px;text-align:center;color:#94A3B8;font-size:12px;line-height:1.6;">
-              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">AquaPure Technologies</div>
-              <div>Support: support@aquapure.com • Toll-free: 1800-AQUAPURE</div>
+              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">Water Shell Technologies</div>
+              <div>Support: support@watershell.in • Toll-free: +91 88255 41297</div>
               <div style="margin-top:8px;font-size:11px;color:#64748B;">Drink Pure, Stay Healthy!</div>
             </td>
           </tr>
@@ -400,13 +400,13 @@ function buildOrderDeliveredText(params: SendOrderDeliveredParams): string {
   const total = formatCurrency(params.totalAmount);
 
   return `═══════════════════════════════════════════════════════════
-                 💧 AQUAPURE WATER PURIFIERS
+                 💧 WATER SHELL WATER PURIFIERS
                Pure & Healthy Water Guaranteed
 ═══════════════════════════════════════════════════════════
 
 Hello ${params.toName},
 
-Your AquaPure order #${params.orderId} has been successfully 
+Your Water Shell order #${params.orderId} has been successfully 
 delivered and confirmed received!
 
 ───────────────────────────────────────────────────────────
@@ -417,20 +417,20 @@ delivered and confirmed received!
 • Delivered To    : ${params.deliveryAddress}
 • Total Amount    : ₹${total}
 • Payment Status  : ${formatDeliveredPaymentStatusText(params.paymentStatus, params.paymentMethod)}
-• Items           : ${params.itemsSummary || 'AquaPure Purifier Package'}
+• Items           : ${params.itemsSummary || 'Water Shell Purifier Package'}
 
 ───────────────────────────────────────────────────────────
 🛠️ FREE CERTIFIED INSTALLATION & SUPPORT
 ───────────────────────────────────────────────────────────
 Need installation, filter check, or TDS calibration? 
-You can book a certified AquaPure technician directly from 
-the AquaPure mobile app at no additional cost.
+You can book a certified Water Shell technician directly from 
+the Water Shell mobile app at no additional cost.
 
 Questions or assistance? 
-Email: support@aquapure.com | Helpline: 1800-AQUAPURE
+Email: support@watershell.in | Helpline: +91 88255 41297
 ═══════════════════════════════════════════════════════════
                  Drink Pure, Stay Healthy!
-                     Team AquaPure
+                     Team Water Shell
 ═══════════════════════════════════════════════════════════`;
 }
 
@@ -472,7 +472,7 @@ function buildWholesaleOrderPlacedHtml(params: SendOrderConfirmationParams): str
     itemsRowsHtml = `
       <tr>
         <td colspan="4" style="padding:10px 8px;font-size:13px;color:#0F172A;">
-          ${params.itemsSummary || 'AquaPure Wholesale Consignment'}
+          ${params.itemsSummary || 'Water Shell Wholesale Consignment'}
         </td>
       </tr>`;
   }
@@ -481,7 +481,7 @@ function buildWholesaleOrderPlacedHtml(params: SendOrderConfirmationParams): str
 <html>
 <head>
   <meta charset="utf-8">
-  <title>AquaPure Wholesale Order Confirmation</title>
+  <title>Water Shell Wholesale Order Confirmation</title>
 </head>
 <body style="margin:0;padding:0;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1E293B;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F1F5F9;padding:24px 12px;">
@@ -490,7 +490,7 @@ function buildWholesaleOrderPlacedHtml(params: SendOrderConfirmationParams): str
         <table role="presentation" width="100%" style="max-width:600px;background-color:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #CBD5E1;box-shadow:0 4px 14px rgba(0,0,0,0.06);" cellspacing="0" cellpadding="0">
           <tr>
             <td style="background:linear-gradient(135deg, #1E293B 0%, #0F172A 100%);padding:28px 24px;text-align:center;color:#FFFFFF;border-bottom:3px solid #38BDF8;">
-              <div style="font-size:24px;font-weight:800;letter-spacing:1px;margin:0;">🏢 AQUAPURE B2B WHOLESALE</div>
+              <div style="font-size:24px;font-weight:800;letter-spacing:1px;margin:0;">🏢 WATER SHELL B2B WHOLESALE</div>
               <div style="font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#94A3B8;margin-top:4px;">Authorized Dealer Partner Network</div>
             </td>
           </tr>
@@ -505,7 +505,7 @@ function buildWholesaleOrderPlacedHtml(params: SendOrderConfirmationParams): str
             <td style="padding:24px 24px 16px;">
               <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#334155;">
                 Hello <strong>${params.toName}</strong> (Authorized Dealer),<br>
-                Your wholesale dealer bulk order has been successfully created and registered with AquaPure Distribution. Below is your official wholesale purchase breakdown.
+                Your wholesale dealer bulk order has been successfully created and registered with Water Shell Distribution. Below is your official wholesale purchase breakdown.
               </p>
               <table width="100%" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:12px 16px;margin-bottom:20px;" cellspacing="0" cellpadding="4">
                 <tr>
@@ -578,9 +578,9 @@ function buildWholesaleOrderPlacedHtml(params: SendOrderConfirmationParams): str
           </tr>
           <tr>
             <td style="background-color:#0F172A;padding:24px;text-align:center;color:#94A3B8;font-size:12px;line-height:1.6;">
-              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">AquaPure B2B Distribution Systems</div>
-              <div>Dealer Desk: dealers@aquapure.com • B2B Helpline: 1800-AQUAPURE-B2B</div>
-              <div style="margin-top:8px;font-size:11px;color:#64748B;">AquaPure Commercial Wholesale Division</div>
+              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">Water Shell B2B Distribution Systems</div>
+              <div>Dealer Desk: support@watershell.in • B2B Helpline: +91 88255 41297</div>
+              <div style="margin-top:8px;font-size:11px;color:#64748B;">Water Shell Commercial Wholesale Division</div>
             </td>
           </tr>
         </table>
@@ -609,18 +609,18 @@ function buildWholesaleOrderPlacedText(params: SendOrderConfirmationParams): str
       )
       .join('\n\n');
   } else {
-    itemsText = `• ${params.itemsSummary || 'AquaPure Wholesale Consignment'}`;
+    itemsText = `• ${params.itemsSummary || 'Water Shell Wholesale Consignment'}`;
   }
 
   return `═══════════════════════════════════════════════════════════
-        🏢 AQUAPURE B2B WHOLESALE DEALER NETWORK
+        🏢 WATER SHELL B2B WHOLESALE DEALER NETWORK
          Authorized Wholesale Dealer Order Confirmation
 ═══════════════════════════════════════════════════════════
 
 Hello ${params.toName} (Authorized Dealer),
 
 Your wholesale order #${params.orderId} has been successfully created and 
-confirmed in the AquaPure B2B Distribution System.
+confirmed in the Water Shell B2B Distribution System.
 
 ───────────────────────────────────────────────────────────
 📦 WHOLESALE ORDER DETAILS
@@ -657,7 +657,7 @@ Registered Email  : ${params.toEmail}
 Your bulk consignment is being staged at the primary regional warehouse.
 Commercial B2B tax invoice is generated with GST input credit.
 ═══════════════════════════════════════════════════════════
-           AquaPure Commercial Wholesale Division
+           Water Shell Commercial Wholesale Division
 ═══════════════════════════════════════════════════════════`;
 }
 
@@ -670,14 +670,14 @@ function buildWholesaleOrderDeliveredHtml(params: SendOrderDeliveredParams): str
   if (params.items && params.items.length > 0) {
     itemsHtml = params.items.map((it) => `<li><strong>${it.quantity} units — ${it.name}</strong> (Dealer Unit Price: ₹${formatCurrency(it.price)})</li>`).join('');
   } else {
-    itemsHtml = `<li>${params.itemsSummary || 'AquaPure Wholesale Consignment'}</li>`;
+    itemsHtml = `<li>${params.itemsSummary || 'Water Shell Wholesale Consignment'}</li>`;
   }
 
   return `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
-  <title>AquaPure Wholesale Order Delivered</title>
+  <title>Water Shell Wholesale Order Delivered</title>
 </head>
 <body style="margin:0;padding:0;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1E293B;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F1F5F9;padding:24px 12px;">
@@ -686,7 +686,7 @@ function buildWholesaleOrderDeliveredHtml(params: SendOrderDeliveredParams): str
         <table role="presentation" width="100%" style="max-width:600px;background-color:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #CBD5E1;box-shadow:0 4px 14px rgba(0,0,0,0.06);" cellspacing="0" cellpadding="0">
           <tr>
             <td style="background:linear-gradient(135deg, #1E293B 0%, #0F172A 100%);padding:28px 24px;text-align:center;color:#FFFFFF;border-bottom:3px solid #10B981;">
-              <div style="font-size:24px;font-weight:800;letter-spacing:1px;margin:0;">🏢 AQUAPURE B2B WHOLESALE</div>
+              <div style="font-size:24px;font-weight:800;letter-spacing:1px;margin:0;">🏢 WATER SHELL B2B WHOLESALE</div>
               <div style="font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#6EE7B7;margin-top:4px;">Consignment Delivered &amp; Received</div>
             </td>
           </tr>
@@ -701,7 +701,7 @@ function buildWholesaleOrderDeliveredHtml(params: SendOrderDeliveredParams): str
             <td style="padding:24px 24px 16px;">
               <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#334155;">
                 Hello <strong>${params.toName}</strong> (Authorized Dealer),<br>
-                This confirms that your AquaPure wholesale consignment under Order #${params.orderId} has been successfully delivered to your registered facility and confirmed received.
+                This confirms that your Water Shell wholesale consignment under Order #${params.orderId} has been successfully delivered to your registered facility and confirmed received.
               </p>
               <div style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;margin-bottom:20px;">
                 <div style="font-size:13px;color:#64748B;">Order Identifier:</div>
@@ -726,9 +726,9 @@ function buildWholesaleOrderDeliveredHtml(params: SendOrderDeliveredParams): str
           </tr>
           <tr>
             <td style="background-color:#0F172A;padding:24px;text-align:center;color:#94A3B8;font-size:12px;line-height:1.6;">
-              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">AquaPure B2B Distribution Systems</div>
-              <div>Dealer Desk: dealers@aquapure.com • B2B Helpline: 1800-AQUAPURE-B2B</div>
-              <div style="margin-top:8px;font-size:11px;color:#64748B;">AquaPure Commercial Wholesale Division</div>
+              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">Water Shell B2B Distribution Systems</div>
+              <div>Dealer Desk: support@watershell.in • B2B Helpline: +91 88255 41297</div>
+              <div style="margin-top:8px;font-size:11px;color:#64748B;">Water Shell Commercial Wholesale Division</div>
             </td>
           </tr>
         </table>
@@ -744,13 +744,13 @@ function buildWholesaleOrderDeliveredText(params: SendOrderDeliveredParams): str
   const total = formatCurrency(params.totalAmount);
 
   return `═══════════════════════════════════════════════════════════
-        🏢 AQUAPURE B2B WHOLESALE DEALER NETWORK
+        🏢 WATER SHELL B2B WHOLESALE DEALER NETWORK
           Authorized Dealer Consignment Receipt
 ═══════════════════════════════════════════════════════════
 
 Hello ${params.toName} (Authorized Dealer),
 
-Your AquaPure wholesale consignment under Order #${params.orderId} has been 
+Your Water Shell wholesale consignment under Order #${params.orderId} has been 
 successfully delivered to your registered facility and confirmed received!
 
 ───────────────────────────────────────────────────────────
@@ -769,9 +769,9 @@ successfully delivered to your registered facility and confirmed received!
 📋 DEALERSHIP INVENTORY & STOCK LEDGER
 ───────────────────────────────────────────────────────────
 Please verify physical package seals and update your dealership stock ledger.
-For bulk restocking or warranty claims: dealers@aquapure.com | 1800-AQUAPURE-B2B
+For bulk restocking or warranty claims: support@watershell.in | +91 88255 41297
 ═══════════════════════════════════════════════════════════
-           AquaPure Commercial Wholesale Division
+           Water Shell Commercial Wholesale Division
 ═══════════════════════════════════════════════════════════`;
 }
 
@@ -782,7 +782,7 @@ export class EmailService {
     process.env.EXPO_PUBLIC_GMAIL_SENDER || 's83931694@gmail.com';
 
   /**
-   * Helper to dispatch email via AquaPure Mail Server (port 5055)
+   * Helper to dispatch email via Water Shell Mail Server (port 5055)
    */
   private static async dispatchViaMailServer(payload: any): Promise<boolean> {
     const rawEndpoints = [
@@ -811,7 +811,7 @@ export class EmailService {
         clearTimeout(timeoutId);
         if (res.ok) {
           const json = await res.json();
-          console.log(`[EmailService] Email dispatched successfully via AquaPure Mail Server (${endpoint}):`, json);
+          console.log(`[EmailService] Email dispatched successfully via Water Shell Mail Server (${endpoint}):`, json);
           return true;
         } else {
           const errText = await res.text().catch(() => '');
@@ -856,7 +856,7 @@ export class EmailService {
       type: 'order_placed',
     };
 
-    // 1. Try local / LAN AquaPure Mail Server (dispatches immediately via Gmail SMTP)
+    // 1. Try local / LAN Water Shell Mail Server (dispatches immediately via Gmail SMTP)
     const serverSent = await this.dispatchViaMailServer(payload);
     if (serverSent) return true;
 
@@ -907,7 +907,7 @@ export class EmailService {
       type: 'order_delivered',
     };
 
-    // 1. Try local / LAN AquaPure Mail Server (dispatches immediately via Gmail SMTP)
+    // 1. Try local / LAN Water Shell Mail Server (dispatches immediately via Gmail SMTP)
     const serverSent = await this.dispatchViaMailServer(payload);
     if (serverSent) return true;
 

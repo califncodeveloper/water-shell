@@ -1,5 +1,5 @@
 /**
- * AquaPure — Comprehensive Push & In-App Notification Service
+ * Water Shell — Comprehensive Push & In-App Notification Service
  * Integrates Expo Notifications with Firebase Cloud Functions for complete order lifecycle tracking:
  * - Order Placed Successfully ('placed')
  * - Order Confirmed ('confirmed')

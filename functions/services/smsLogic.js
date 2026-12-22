@@ -1,5 +1,5 @@
 /**
- * AquaPure Functions — SMS reminders, outbox state machine and dealer matching (pure logic).
+ * Water Shell Functions — SMS reminders, outbox state machine and dealer matching (pure logic).
  *
  * No Firestore or network access here so every rule is unit-testable
  * (tests/sms_reminders.test.mjs, tests/dealer_matching.test.mjs).

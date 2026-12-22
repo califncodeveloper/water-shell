@@ -1,5 +1,5 @@
 /**
- * AquaPure — Reusable Button Component
+ * Water Shell — Reusable Button Component
  * Follows DESIGN.md §5 Button Standards with dynamic light/dark theming.
  */
 

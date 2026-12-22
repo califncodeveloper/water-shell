@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — App Entry with Auth Protection & Routing
+ * Water Shell Admin — App Entry with Auth Protection & Routing
  */
 
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';

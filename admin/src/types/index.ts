@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Domain Types
+ * Water Shell Admin — Domain Types
  * Mirrors mobile types for admin panel use.
  */
 

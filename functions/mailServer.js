@@ -1,5 +1,5 @@
 /**
- * AquaPure — Dedicated Transactional Mail Dispatch Server
+ * Water Shell — Dedicated Transactional Mail Dispatch Server
  * Listens on port 5055 for transactional email requests from Mobile & Admin apps.
  * Sends emails using configured Google App Password in .env.
  * Supports both Regular Customer and Authenticated Wholesale Dealer emails.
@@ -21,9 +21,9 @@ const GMAIL_USER = process.env.GMAIL_USER || 's83931694@gmail.com';
 const rawPass = process.env.GMAIL_APP_PASSWORD || process.env.GMAIL_PASSWORD || '';
 const GMAIL_APP_PASSWORD = rawPass.replace(/\s+/g, '');
 
-console.log(`[AquaPure Mail Server] Initializing with sender: ${GMAIL_USER}`);
+console.log(`[Water Shell Mail Server] Initializing with sender: ${GMAIL_USER}`);
 if (!GMAIL_APP_PASSWORD) {
-  console.warn('[AquaPure Mail Server] WARNING: GMAIL_APP_PASSWORD not set');
+  console.warn('[Water Shell Mail Server] WARNING: GMAIL_APP_PASSWORD not set');
 }
 
 const mailTransporter = nodemailer.createTransport({
@@ -40,32 +40,32 @@ const mailTransporter = nodemailer.createTransport({
 });
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
-const RESEND_FROM = process.env.RESEND_FROM || 'AquaPure <onboarding@resend.dev>';
+const RESEND_FROM = process.env.RESEND_FROM || 'Water Shell <onboarding@resend.dev>';
 
 async function sendEmailDispatch({ toEmail, subject, text, html }) {
   // 1. Primary: Direct Nodemailer Gmail SMTP (Delivers directly to customer/dealer inbox)
   if (GMAIL_USER && GMAIL_APP_PASSWORD) {
     try {
-      console.log(`[AquaPure Mail Server] Dispatching via Gmail SMTP (Nodemailer) to ${toEmail}...`);
+      console.log(`[Water Shell Mail Server] Dispatching via Gmail SMTP (Nodemailer) to ${toEmail}...`);
       const info = await mailTransporter.sendMail({
-        from: `"AquaPure Water Purifiers" <${GMAIL_USER}>`,
+        from: `"Water Shell Water Purifiers" <${GMAIL_USER}>`,
         to: toEmail,
         replyTo: GMAIL_USER,
         subject,
         text,
         html,
       });
-      console.log(`[AquaPure Mail Server] ✓ Nodemailer Gmail SMTP success to ${toEmail} (MessageId: ${info.messageId})`);
+      console.log(`[Water Shell Mail Server] ✓ Nodemailer Gmail SMTP success to ${toEmail} (MessageId: ${info.messageId})`);
       return { success: true, messageId: info.messageId, provider: 'nodemailer_smtp' };
     } catch (smtpErr) {
-      console.error(`[AquaPure Mail Server] Nodemailer SMTP error: ${smtpErr.message}. Attempting fallback...`);
+      console.error(`[Water Shell Mail Server] Nodemailer SMTP error: ${smtpErr.message}. Attempting fallback...`);
     }
   }
 
   // 2. Fallback: Resend HTTPS API (only if Gmail SMTP was not configured or failed)
   if (RESEND_API_KEY) {
     try {
-      console.log(`[AquaPure Mail Server] Dispatching via Resend API to ${toEmail}...`);
+      console.log(`[Water Shell Mail Server] Dispatching via Resend API to ${toEmail}...`);
       const response = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -85,10 +85,10 @@ async function sendEmailDispatch({ toEmail, subject, text, html }) {
       if (!response.ok) {
         throw new Error(data.message || JSON.stringify(data));
       }
-      console.log(`[AquaPure Mail Server] ✓ Resend dispatch success (ID: ${data.id}) to ${toEmail}`);
+      console.log(`[Water Shell Mail Server] ✓ Resend dispatch success (ID: ${data.id}) to ${toEmail}`);
       return { success: true, messageId: data.id, provider: 'resend' };
     } catch (resendErr) {
-      console.error(`[AquaPure Mail Server] Resend API error: ${resendErr.message}`);
+      console.error(`[Water Shell Mail Server] Resend API error: ${resendErr.message}`);
       throw resendErr;
     }
   }
@@ -169,7 +169,7 @@ function buildOrderPlacedHtml({
         (it) => `
         <tr>
           <td style="padding:10px 8px;border-bottom:1px solid #E2E8F0;font-size:13px;color:#0F172A;font-weight:600;">
-            ${it.name || 'AquaPure Product'}
+            ${it.name || 'Water Shell Product'}
           </td>
           <td style="padding:10px 8px;border-bottom:1px solid #E2E8F0;font-size:13px;color:#475569;text-align:center;">
             ${it.quantity || 1}
@@ -187,7 +187,7 @@ function buildOrderPlacedHtml({
     itemsRowsHtml = `
       <tr>
         <td colspan="4" style="padding:10px 8px;font-size:13px;color:#0F172A;">
-          ${itemsSummary || 'AquaPure Purifier & Accessories'}
+          ${itemsSummary || 'Water Shell Purifier & Accessories'}
         </td>
       </tr>`;
   }
@@ -196,7 +196,7 @@ function buildOrderPlacedHtml({
 <html>
 <head>
   <meta charset="utf-8">
-  <title>AquaPure Order Confirmation</title>
+  <title>Water Shell Order Confirmation</title>
 </head>
 <body style="margin:0;padding:0;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1E293B;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F1F5F9;padding:24px 12px;">
@@ -205,7 +205,7 @@ function buildOrderPlacedHtml({
         <table role="presentation" width="100%" style="max-width:600px;background-color:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(0,0,0,0.05);" cellspacing="0" cellpadding="0">
           <tr>
             <td style="background:linear-gradient(135deg, #0284C7 0%, #0369A1 100%);padding:28px 24px;text-align:center;color:#FFFFFF;">
-              <div style="font-size:26px;font-weight:800;letter-spacing:1px;margin:0;">💧 AQUAPURE</div>
+              <div style="font-size:26px;font-weight:800;letter-spacing:1px;margin:0;">💧 WATER SHELL</div>
               <div style="font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#BAE6FD;margin-top:4px;">Pure &amp; Healthy Water Guaranteed</div>
             </td>
           </tr>
@@ -220,7 +220,7 @@ function buildOrderPlacedHtml({
             <td style="padding:24px 24px 16px;">
               <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#334155;">
                 Hello <strong>${toName}</strong>,<br>
-                Thank you for choosing AquaPure! Your order has been placed and confirmed. Below are your complete order details.
+                Thank you for choosing Water Shell! Your order has been placed and confirmed. Below are your complete order details.
               </p>
               <table width="100%" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:12px 16px;margin-bottom:20px;" cellspacing="0" cellpadding="4">
                 <tr>
@@ -280,15 +280,15 @@ function buildOrderPlacedHtml({
               <div style="background-color:#EFF6FF;border-left:4px solid #0284C7;border-radius:4px;padding:14px;margin-top:16px;">
                 <div style="font-size:14px;font-weight:700;color:#1E40AF;">🛠️ Complimentary Certified Installation Included</div>
                 <div style="font-size:13px;color:#3B82F6;margin-top:4px;line-height:1.5;">
-                  Your purchase includes free professional installation by certified AquaPure engineers. Schedule your preferred installation time slot directly in the AquaPure app under <strong>Services</strong> at zero additional charge.
+                  Your purchase includes free professional installation by certified Water Shell engineers. Schedule your preferred installation time slot directly in the Water Shell app under <strong>Services</strong> at zero additional charge.
                 </div>
               </div>
             </td>
           </tr>
           <tr>
             <td style="background-color:#0F172A;padding:24px;text-align:center;color:#94A3B8;font-size:12px;line-height:1.6;">
-              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">AquaPure Technologies</div>
-              <div>Support: support@aquapure.com • Helpline: 1800-AQUAPURE</div>
+              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">Water Shell Technologies</div>
+              <div>Support: support@watershell.in • Helpline: +91 88255 41297</div>
               <div style="margin-top:8px;font-size:11px;color:#64748B;">Drink Pure, Stay Healthy!</div>
             </td>
           </tr>
@@ -319,18 +319,18 @@ function buildOrderDeliveredHtml({
   if (Array.isArray(items) && items.length > 0) {
     itemsHtml = items
       .map(
-        (it) => `<li><strong>${it.quantity || 1}x ${it.name || 'AquaPure Product'}</strong> — ₹${formatCurrency(it.price || 0)}</li>`
+        (it) => `<li><strong>${it.quantity || 1}x ${it.name || 'Water Shell Product'}</strong> — ₹${formatCurrency(it.price || 0)}</li>`
       )
       .join('');
   } else {
-    itemsHtml = `<li><strong>${itemsSummary || 'AquaPure Purifier & Accessories'}</strong></li>`;
+    itemsHtml = `<li><strong>${itemsSummary || 'Water Shell Purifier & Accessories'}</strong></li>`;
   }
 
   return `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
-  <title>AquaPure Order Delivered</title>
+  <title>Water Shell Order Delivered</title>
 </head>
 <body style="margin:0;padding:0;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1E293B;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F1F5F9;padding:24px 12px;">
@@ -339,7 +339,7 @@ function buildOrderDeliveredHtml({
         <table role="presentation" width="100%" style="max-width:600px;background-color:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(0,0,0,0.05);" cellspacing="0" cellpadding="0">
           <tr>
             <td style="background:linear-gradient(135deg, #059669 0%, #047857 100%);padding:28px 24px;text-align:center;color:#FFFFFF;">
-              <div style="font-size:26px;font-weight:800;letter-spacing:1px;margin:0;">💧 AQUAPURE</div>
+              <div style="font-size:26px;font-weight:800;letter-spacing:1px;margin:0;">💧 WATER SHELL</div>
               <div style="font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#A7F3D0;margin-top:4px;">Delivered &amp; Received</div>
             </td>
           </tr>
@@ -354,7 +354,7 @@ function buildOrderDeliveredHtml({
             <td style="padding:24px 24px 16px;">
               <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#334155;">
                 Hello <strong>${toName}</strong>,<br>
-                Your AquaPure order #${orderId} has been successfully delivered and confirmed received. Welcome to fresh, crystal-clear, mineral-rich drinking water!
+                Your Water Shell order #${orderId} has been successfully delivered and confirmed received. Welcome to fresh, crystal-clear, mineral-rich drinking water!
               </p>
               <div style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;margin-bottom:20px;">
                 <div style="font-size:13px;color:#64748B;">Delivered To:</div>
@@ -369,15 +369,15 @@ function buildOrderDeliveredHtml({
               <div style="background-color:#EFF6FF;border-left:4px solid #0284C7;border-radius:4px;padding:16px;margin-bottom:20px;">
                 <div style="font-size:14px;font-weight:700;color:#1E40AF;margin-bottom:4px;">🛠️ Schedule Your Free Installation</div>
                 <div style="font-size:13px;color:#3B82F6;line-height:1.5;">
-                  Need technician setup, TDS calibration, or wall mounting? You can book a certified AquaPure technician directly from the AquaPure mobile app under <strong>Services &gt; Book Technician</strong> at zero extra charge!
+                  Need technician setup, TDS calibration, or wall mounting? You can book a certified Water Shell technician directly from the Water Shell mobile app under <strong>Services &gt; Book Technician</strong> at zero extra charge!
                 </div>
               </div>
             </td>
           </tr>
           <tr>
             <td style="background-color:#0F172A;padding:24px;text-align:center;color:#94A3B8;font-size:12px;line-height:1.6;">
-              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">AquaPure Technologies</div>
-              <div>Support: support@aquapure.com • Toll-free: 1800-AQUAPURE</div>
+              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">Water Shell Technologies</div>
+              <div>Support: support@watershell.in • Toll-free: +91 88255 41297</div>
               <div style="margin-top:8px;font-size:11px;color:#64748B;">Drink Pure, Stay Healthy!</div>
             </td>
           </tr>
@@ -421,7 +421,7 @@ function buildWholesaleOrderPlacedHtml({
         (it) => `
         <tr>
           <td style="padding:10px 8px;border-bottom:1px solid #E2E8F0;font-size:13px;color:#0F172A;font-weight:600;">
-            ${it.name || 'AquaPure Wholesale Item'}
+            ${it.name || 'Water Shell Wholesale Item'}
             <div style="font-size:11px;color:#0284C7;font-weight:600;">Wholesale Tier Pricing</div>
           </td>
           <td style="padding:10px 8px;border-bottom:1px solid #E2E8F0;font-size:13px;color:#475569;text-align:center;font-weight:700;">
@@ -440,7 +440,7 @@ function buildWholesaleOrderPlacedHtml({
     itemsRowsHtml = `
       <tr>
         <td colspan="4" style="padding:10px 8px;font-size:13px;color:#0F172A;">
-          ${itemsSummary || 'AquaPure Wholesale Consignment'}
+          ${itemsSummary || 'Water Shell Wholesale Consignment'}
         </td>
       </tr>`;
   }
@@ -449,7 +449,7 @@ function buildWholesaleOrderPlacedHtml({
 <html>
 <head>
   <meta charset="utf-8">
-  <title>AquaPure Wholesale Order Confirmation</title>
+  <title>Water Shell Wholesale Order Confirmation</title>
 </head>
 <body style="margin:0;padding:0;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1E293B;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F1F5F9;padding:24px 12px;">
@@ -458,7 +458,7 @@ function buildWholesaleOrderPlacedHtml({
         <table role="presentation" width="100%" style="max-width:600px;background-color:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #CBD5E1;box-shadow:0 4px 14px rgba(0,0,0,0.06);" cellspacing="0" cellpadding="0">
           <tr>
             <td style="background:linear-gradient(135deg, #1E293B 0%, #0F172A 100%);padding:28px 24px;text-align:center;color:#FFFFFF;border-bottom:3px solid #38BDF8;">
-              <div style="font-size:24px;font-weight:800;letter-spacing:1px;margin:0;">🏢 AQUAPURE B2B WHOLESALE</div>
+              <div style="font-size:24px;font-weight:800;letter-spacing:1px;margin:0;">🏢 WATER SHELL B2B WHOLESALE</div>
               <div style="font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#94A3B8;margin-top:4px;">Authorized Dealer Partner Network</div>
             </td>
           </tr>
@@ -473,7 +473,7 @@ function buildWholesaleOrderPlacedHtml({
             <td style="padding:24px 24px 16px;">
               <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#334155;">
                 Hello <strong>${toName}</strong> (Authorized Dealer),<br>
-                Your wholesale dealer bulk order has been successfully created and registered with AquaPure Distribution. Below is your official wholesale purchase breakdown.
+                Your wholesale dealer bulk order has been successfully created and registered with Water Shell Distribution. Below is your official wholesale purchase breakdown.
               </p>
               <table width="100%" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:12px 16px;margin-bottom:20px;" cellspacing="0" cellpadding="4">
                 <tr>
@@ -546,9 +546,9 @@ function buildWholesaleOrderPlacedHtml({
           </tr>
           <tr>
             <td style="background-color:#0F172A;padding:24px;text-align:center;color:#94A3B8;font-size:12px;line-height:1.6;">
-              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">AquaPure B2B Distribution Systems</div>
-              <div>Dealer Desk: dealers@aquapure.com • B2B Helpline: 1800-AQUAPURE-B2B</div>
-              <div style="margin-top:8px;font-size:11px;color:#64748B;">AquaPure Commercial Wholesale Division</div>
+              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">Water Shell B2B Distribution Systems</div>
+              <div>Dealer Desk: support@watershell.in • B2B Helpline: +91 88255 41297</div>
+              <div style="margin-top:8px;font-size:11px;color:#64748B;">Water Shell Commercial Wholesale Division</div>
             </td>
           </tr>
         </table>
@@ -578,18 +578,18 @@ function buildWholesaleOrderDeliveredHtml({
   if (Array.isArray(items) && items.length > 0) {
     itemsHtml = items
       .map(
-        (it) => `<li><strong>${it.quantity || 1} units — ${it.name || 'AquaPure Product'}</strong> (Dealer Unit Price: ₹${formatCurrency(it.price || 0)})</li>`
+        (it) => `<li><strong>${it.quantity || 1} units — ${it.name || 'Water Shell Product'}</strong> (Dealer Unit Price: ₹${formatCurrency(it.price || 0)})</li>`
       )
       .join('');
   } else {
-    itemsHtml = `<li><strong>${itemsSummary || 'AquaPure Wholesale Consignment'}</strong></li>`;
+    itemsHtml = `<li><strong>${itemsSummary || 'Water Shell Wholesale Consignment'}</strong></li>`;
   }
 
   return `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
-  <title>AquaPure Wholesale Order Delivered</title>
+  <title>Water Shell Wholesale Order Delivered</title>
 </head>
 <body style="margin:0;padding:0;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1E293B;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F1F5F9;padding:24px 12px;">
@@ -598,7 +598,7 @@ function buildWholesaleOrderDeliveredHtml({
         <table role="presentation" width="100%" style="max-width:600px;background-color:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #CBD5E1;box-shadow:0 4px 14px rgba(0,0,0,0.06);" cellspacing="0" cellpadding="0">
           <tr>
             <td style="background:linear-gradient(135deg, #1E293B 0%, #0F172A 100%);padding:28px 24px;text-align:center;color:#FFFFFF;border-bottom:3px solid #10B981;">
-              <div style="font-size:24px;font-weight:800;letter-spacing:1px;margin:0;">🏢 AQUAPURE B2B WHOLESALE</div>
+              <div style="font-size:24px;font-weight:800;letter-spacing:1px;margin:0;">🏢 WATER SHELL B2B WHOLESALE</div>
               <div style="font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#6EE7B7;margin-top:4px;">Consignment Delivered &amp; Received</div>
             </td>
           </tr>
@@ -613,7 +613,7 @@ function buildWholesaleOrderDeliveredHtml({
             <td style="padding:24px 24px 16px;">
               <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#334155;">
                 Hello <strong>${toName}</strong> (Authorized Dealer),<br>
-                This confirms that your AquaPure wholesale consignment under Order #${orderId} has been successfully delivered to your registered facility and confirmed received.
+                This confirms that your Water Shell wholesale consignment under Order #${orderId} has been successfully delivered to your registered facility and confirmed received.
               </p>
               <div style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;margin-bottom:20px;">
                 <div style="font-size:13px;color:#64748B;">Order Identifier:</div>
@@ -638,9 +638,9 @@ function buildWholesaleOrderDeliveredHtml({
           </tr>
           <tr>
             <td style="background-color:#0F172A;padding:24px;text-align:center;color:#94A3B8;font-size:12px;line-height:1.6;">
-              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">AquaPure B2B Distribution Systems</div>
-              <div>Dealer Desk: dealers@aquapure.com • B2B Helpline: 1800-AQUAPURE-B2B</div>
-              <div style="margin-top:8px;font-size:11px;color:#64748B;">AquaPure Commercial Wholesale Division</div>
+              <div style="font-weight:700;color:#FFFFFF;margin-bottom:4px;">Water Shell B2B Distribution Systems</div>
+              <div>Dealer Desk: support@watershell.in • B2B Helpline: +91 88255 41297</div>
+              <div style="margin-top:8px;font-size:11px;color:#64748B;">Water Shell Commercial Wholesale Division</div>
             </td>
           </tr>
         </table>
@@ -672,7 +672,7 @@ const server = http.createServer((req, res) => {
     res.end(
       JSON.stringify({
         status: 'ok',
-        service: 'AquaPure Transactional Mail Server',
+        service: 'Water Shell Transactional Mail Server',
         sender: GMAIL_USER,
         timestamp: new Date().toISOString(),
       })
@@ -688,7 +688,7 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ success: true, count: dealers.length, dealers }));
       })
       .catch((err) => {
-        console.error('[AquaPure Mail Server] Error fetching dealers:', err.message);
+        console.error('[Water Shell Mail Server] Error fetching dealers:', err.message);
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, error: err.message, dealers: [] }));
       });
@@ -742,7 +742,7 @@ const server = http.createServer((req, res) => {
 
         if (isWholesale) {
           if (isDelivered) {
-            subject = `Wholesale Order #${orderId} Delivered & Received — AquaPure Dealer Network`;
+            subject = `Wholesale Order #${orderId} Delivered & Received — Water Shell Dealer Network`;
             html = buildWholesaleOrderDeliveredHtml({
               toName: toName || 'Wholesale Dealer Partner',
               orderId,
@@ -754,14 +754,14 @@ const server = http.createServer((req, res) => {
               items,
               itemsSummary,
             });
-            plainText = `AquaPure Wholesale Consignment #${orderId} Delivered & Received.
+            plainText = `Water Shell Wholesale Consignment #${orderId} Delivered & Received.
 Delivered on ${formatDateTime(deliveredAt)}
 Delivered To: ${toName || 'Wholesale Dealer Partner'}
 Location: ${deliveryAddress}
 Total Value: ₹${formatCurrency(totalAmount)}
 Payment Status: ${formatDeliveredPaymentStatusText(paymentStatus, paymentMethod)}`;
           } else {
-            subject = `Wholesale Order #${orderId} Placed Successfully — AquaPure Dealer Network`;
+            subject = `Wholesale Order #${orderId} Placed Successfully — Water Shell Dealer Network`;
             html = buildWholesaleOrderPlacedHtml({
               toName: toName || 'Wholesale Dealer Partner',
               orderId,
@@ -778,7 +778,7 @@ Payment Status: ${formatDeliveredPaymentStatusText(paymentStatus, paymentMethod)
               orderDate,
             });
             plainText = `[WHOLESALE DEALER ORDER CONFIRMATION]
-AquaPure Wholesale Consignment #${orderId} Placed Successfully.
+Water Shell Wholesale Consignment #${orderId} Placed Successfully.
 Order Date: ${formatDateTime(orderDate)}
 Total Value: ₹${formatCurrency(totalAmount)}
 Payment Status: ${formatPaymentStatusText(paymentStatus, paymentMethod)}
@@ -787,7 +787,7 @@ Delivery Address: ${deliveryAddress}`;
         } else {
           // Regular Customer
           if (isDelivered) {
-            subject = `Order #${orderId} Delivered & Received — AquaPure`;
+            subject = `Order #${orderId} Delivered & Received — Water Shell`;
             html = buildOrderDeliveredHtml({
               toName: toName || 'Valued Customer',
               orderId,
@@ -799,14 +799,14 @@ Delivery Address: ${deliveryAddress}`;
               items,
               itemsSummary,
             });
-            plainText = `AquaPure Order #${orderId} Delivered and Confirmed Received.
+            plainText = `Water Shell Order #${orderId} Delivered and Confirmed Received.
 Delivered on ${formatDateTime(deliveredAt)}
 Total: ₹${formatCurrency(totalAmount)}
 Payment Status: ${formatDeliveredPaymentStatusText(paymentStatus, paymentMethod)}
 Delivery Address: ${deliveryAddress}
 Free technician installation included!`;
           } else {
-            subject = `Order #${orderId} Placed Successfully — AquaPure`;
+            subject = `Order #${orderId} Placed Successfully — Water Shell`;
             html = buildOrderPlacedHtml({
               toName: toName || 'Valued Customer',
               orderId,
@@ -822,7 +822,7 @@ Free technician installation included!`;
               itemsSummary,
               orderDate,
             });
-            plainText = `AquaPure Order #${orderId} Placed Successfully.
+            plainText = `Water Shell Order #${orderId} Placed Successfully.
 Hello ${toName || 'Valued Customer'},
 Your order details:
 Order #${orderId}
@@ -832,7 +832,7 @@ Delivery Address: ${deliveryAddress}`;
           }
         }
 
-        console.log(`[AquaPure Mail Server] Dispatching ${isWholesale ? 'wholesale' : 'customer'} ${type} email from ${GMAIL_USER} to ${toEmail}...`);
+        console.log(`[Water Shell Mail Server] Dispatching ${isWholesale ? 'wholesale' : 'customer'} ${type} email from ${GMAIL_USER} to ${toEmail}...`);
 
         const info = await sendEmailDispatch({
           toEmail,
@@ -841,7 +841,7 @@ Delivery Address: ${deliveryAddress}`;
           html,
         });
 
-        console.log(`[AquaPure Mail Server] SUCCESS: Sent email to ${toEmail} via ${info.provider} (MessageId: ${info.messageId})`);
+        console.log(`[Water Shell Mail Server] SUCCESS: Sent email to ${toEmail} via ${info.provider} (MessageId: ${info.messageId})`);
 
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(
@@ -856,7 +856,7 @@ Delivery Address: ${deliveryAddress}`;
           })
         );
       } catch (err) {
-        console.error('[AquaPure Mail Server] Failed to send email:', err);
+        console.error('[Water Shell Mail Server] Failed to send email:', err);
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, error: err.message }));
       }
@@ -897,7 +897,7 @@ async function processNextEmailJob() {
       await executeOrderDeliveredEmail(job.db, job.docId, job.order);
     }
   } catch (err) {
-    console.error(`[AquaPure Mail Server] Error processing job ${job.type} for ${job.docId}:`, err);
+    console.error(`[Water Shell Mail Server] Error processing job ${job.type} for ${job.docId}:`, err);
   } finally {
     // 1-second pacing to guarantee respectful SMTP rate compliance with Gmail
     setTimeout(() => {
@@ -924,7 +924,7 @@ async function resolveOrderRecipient(db, order) {
         }
       }
     } catch (e) {
-      console.warn('[AquaPure Mail Server] User profile lookup notice:', e.message);
+      console.warn('[Water Shell Mail Server] User profile lookup notice:', e.message);
     }
   }
 
@@ -946,11 +946,11 @@ async function executeOrderPlacedEmail(db, docId, order) {
   const deliveryAddress = addr ? `${addr.addressLine1 || ''}, ${addr.city || ''}${addr.pincode ? ` - ${addr.pincode}` : ''}` : 'Address on file';
   const phone = addr?.phone || '';
   const items = Array.isArray(order.items) ? order.items : [];
-  const itemsSummary = items.map((i) => `${i.quantity || 1}x ${i.name || 'AquaPure Purifier'}`).join(', ');
+  const itemsSummary = items.map((i) => `${i.quantity || 1}x ${i.name || 'Water Shell Purifier'}`).join(', ');
   const orderDate = order.createdAt || new Date().toISOString();
 
   if (!toEmail) {
-    console.warn(`[AquaPure Mail Server] Skipping Order Placed email for ${orderId}: No email found.`);
+    console.warn(`[Water Shell Mail Server] Skipping Order Placed email for ${orderId}: No email found.`);
     return;
   }
 
@@ -959,7 +959,7 @@ async function executeOrderPlacedEmail(db, docId, order) {
   let plainText = '';
 
   if (isWholesale) {
-    subject = `Wholesale Order #${orderId} Placed Successfully — AquaPure Dealer Network`;
+    subject = `Wholesale Order #${orderId} Placed Successfully — Water Shell Dealer Network`;
     html = buildWholesaleOrderPlacedHtml({
       toName,
       orderId,
@@ -975,9 +975,9 @@ async function executeOrderPlacedEmail(db, docId, order) {
       itemsSummary,
       orderDate,
     });
-    plainText = `AquaPure Wholesale Consignment #${orderId} Placed Successfully.\nOrder Date: ${formatDateTime(orderDate)}\nTotal: ₹${formatCurrency(totalAmount)}\nDelivery: ${deliveryAddress}`;
+    plainText = `Water Shell Wholesale Consignment #${orderId} Placed Successfully.\nOrder Date: ${formatDateTime(orderDate)}\nTotal: ₹${formatCurrency(totalAmount)}\nDelivery: ${deliveryAddress}`;
   } else {
-    subject = `Order #${orderId} Placed Successfully — AquaPure`;
+    subject = `Order #${orderId} Placed Successfully — Water Shell`;
     html = buildOrderPlacedHtml({
       toName,
       orderId,
@@ -993,10 +993,10 @@ async function executeOrderPlacedEmail(db, docId, order) {
       itemsSummary,
       orderDate,
     });
-    plainText = `AquaPure Order #${orderId} Placed Successfully.\nHello ${toName},\nTotal: ₹${formatCurrency(totalAmount)}\nPayment: ${formatPaymentStatusText(paymentStatus, paymentMethod)}\nDelivery Address: ${deliveryAddress}`;
+    plainText = `Water Shell Order #${orderId} Placed Successfully.\nHello ${toName},\nTotal: ₹${formatCurrency(totalAmount)}\nPayment: ${formatPaymentStatusText(paymentStatus, paymentMethod)}\nDelivery Address: ${deliveryAddress}`;
   }
 
-  console.log(`[AquaPure Mail Server] Dispatching Order Placed confirmation to ${toEmail} for Order #${orderId}...`);
+  console.log(`[Water Shell Mail Server] Dispatching Order Placed confirmation to ${toEmail} for Order #${orderId}...`);
 
   const info = await sendEmailDispatch({
     toEmail,
@@ -1005,7 +1005,7 @@ async function executeOrderPlacedEmail(db, docId, order) {
     html,
   });
 
-  console.log(`[AquaPure Mail Server] ✓ SUCCESS: Order Placed email sent to ${toEmail} (MessageId: ${info.messageId})`);
+  console.log(`[Water Shell Mail Server] ✓ SUCCESS: Order Placed email sent to ${toEmail} (MessageId: ${info.messageId})`);
 
   try {
     const { doc, updateDoc } = require('firebase/firestore');
@@ -1016,7 +1016,7 @@ async function executeOrderPlacedEmail(db, docId, order) {
       orderPlacedMessageId: info.messageId,
     });
   } catch (updateErr) {
-    console.warn(`[AquaPure Mail Server] Order status flag update note:`, updateErr.message);
+    console.warn(`[Water Shell Mail Server] Order status flag update note:`, updateErr.message);
   }
 }
 
@@ -1030,10 +1030,10 @@ async function executeOrderDeliveredEmail(db, docId, order) {
   const deliveryAddress = addr ? `${addr.addressLine1 || ''}, ${addr.city || ''}${addr.pincode ? ` - ${addr.pincode}` : ''}` : 'Address on file';
   const deliveredAt = order.deliveredAt || order.updatedAt || new Date().toISOString();
   const items = Array.isArray(order.items) ? order.items : [];
-  const itemsSummary = items.map((i) => `${i.quantity || 1}x ${i.name || 'AquaPure Purifier'}`).join(', ');
+  const itemsSummary = items.map((i) => `${i.quantity || 1}x ${i.name || 'Water Shell Purifier'}`).join(', ');
 
   if (!toEmail) {
-    console.warn(`[AquaPure Mail Server] Skipping Order Delivered email for ${orderId}: No email found.`);
+    console.warn(`[Water Shell Mail Server] Skipping Order Delivered email for ${orderId}: No email found.`);
     return;
   }
 
@@ -1042,7 +1042,7 @@ async function executeOrderDeliveredEmail(db, docId, order) {
   let plainText = '';
 
   if (isWholesale) {
-    subject = `Wholesale Order #${orderId} Delivered & Received — AquaPure Dealer Network`;
+    subject = `Wholesale Order #${orderId} Delivered & Received — Water Shell Dealer Network`;
     html = buildWholesaleOrderDeliveredHtml({
       toName,
       orderId,
@@ -1054,9 +1054,9 @@ async function executeOrderDeliveredEmail(db, docId, order) {
       items,
       itemsSummary,
     });
-    plainText = `AquaPure Wholesale Consignment #${orderId} Delivered & Received.\nDelivered on: ${formatDateTime(deliveredAt)}\nTotal: ₹${formatCurrency(totalAmount)}\nDelivery: ${deliveryAddress}`;
+    plainText = `Water Shell Wholesale Consignment #${orderId} Delivered & Received.\nDelivered on: ${formatDateTime(deliveredAt)}\nTotal: ₹${formatCurrency(totalAmount)}\nDelivery: ${deliveryAddress}`;
   } else {
-    subject = `Order #${orderId} Delivered & Received — AquaPure`;
+    subject = `Order #${orderId} Delivered & Received — Water Shell`;
     html = buildOrderDeliveredHtml({
       toName,
       orderId,
@@ -1068,10 +1068,10 @@ async function executeOrderDeliveredEmail(db, docId, order) {
       items,
       itemsSummary,
     });
-    plainText = `AquaPure Order #${orderId} Delivered and Confirmed Received.\nDelivered on: ${formatDateTime(deliveredAt)}\nTotal: ₹${formatCurrency(totalAmount)}\nPayment: ${formatDeliveredPaymentStatusText(paymentStatus, paymentMethod)}\nDelivery Address: ${deliveryAddress}\nFree certified installation included!`;
+    plainText = `Water Shell Order #${orderId} Delivered and Confirmed Received.\nDelivered on: ${formatDateTime(deliveredAt)}\nTotal: ₹${formatCurrency(totalAmount)}\nPayment: ${formatDeliveredPaymentStatusText(paymentStatus, paymentMethod)}\nDelivery Address: ${deliveryAddress}\nFree certified installation included!`;
   }
 
-  console.log(`[AquaPure Mail Server] Dispatching Order Delivered confirmation to ${toEmail} for Order #${orderId}...`);
+  console.log(`[Water Shell Mail Server] Dispatching Order Delivered confirmation to ${toEmail} for Order #${orderId}...`);
 
   const info = await sendEmailDispatch({
     toEmail,
@@ -1080,7 +1080,7 @@ async function executeOrderDeliveredEmail(db, docId, order) {
     html,
   });
 
-  console.log(`[AquaPure Mail Server] ✓ SUCCESS: Order Delivered email sent to ${toEmail} (MessageId: ${info.messageId})`);
+  console.log(`[Water Shell Mail Server] ✓ SUCCESS: Order Delivered email sent to ${toEmail} (MessageId: ${info.messageId})`);
 
   try {
     const { doc, updateDoc } = require('firebase/firestore');
@@ -1091,7 +1091,7 @@ async function executeOrderDeliveredEmail(db, docId, order) {
       orderDeliveredMessageId: info.messageId,
     });
   } catch (updateErr) {
-    console.warn(`[AquaPure Mail Server] Order status flag update note:`, updateErr.message);
+    console.warn(`[Water Shell Mail Server] Order status flag update note:`, updateErr.message);
   }
 }
 
@@ -1118,19 +1118,19 @@ async function getSharedFirestore() {
     sharedFirebaseAuth = getAuth(app);
     sharedFirestoreDb = getFirestore(app);
 
-    const adminEmail = process.env.ADMIN_EMAIL || 'admin@aquapure.com';
+    const adminEmail = process.env.ADMIN_EMAIL || 'admin@watershell.app';
     const adminPassword = process.env.ADMIN_PASSWORD;
     if (adminPassword) {
       try {
         await signInWithEmailAndPassword(sharedFirebaseAuth, adminEmail, adminPassword);
-        console.log('[AquaPure Mail Server] Authenticated with Cloud Firestore as Admin.');
+        console.log('[Water Shell Mail Server] Authenticated with Cloud Firestore as Admin.');
       } catch (authErr) {
-        console.warn('[AquaPure Mail Server] Firestore admin auth notice:', authErr.message);
+        console.warn('[Water Shell Mail Server] Firestore admin auth notice:', authErr.message);
       }
     }
     return sharedFirestoreDb;
   } catch (err) {
-    console.error('[AquaPure Mail Server] Failed to initialize Firestore:', err.message);
+    console.error('[Water Shell Mail Server] Failed to initialize Firestore:', err.message);
     return null;
   }
 }
@@ -1187,7 +1187,7 @@ async function startFirestoreOrderEmailWatcher() {
   try {
     const db = await getSharedFirestore();
     if (!db) {
-      console.log('[AquaPure Mail Server] Notice: Firestore not connected. Running in HTTP dispatch mode.');
+      console.log('[Water Shell Mail Server] Notice: Firestore not connected. Running in HTTP dispatch mode.');
       return;
     }
     const { collection, onSnapshot } = require('firebase/firestore');
@@ -1218,17 +1218,17 @@ async function startFirestoreOrderEmailWatcher() {
         }
       });
     }, (err) => {
-      console.error('[AquaPure Mail Server] Firestore orders listener notice:', err.message);
+      console.error('[Water Shell Mail Server] Firestore orders listener notice:', err.message);
     });
   } catch (err) {
-    console.error('[AquaPure Mail Server] Failed to initialize Firestore Order Email Watcher:', err.message);
+    console.error('[Water Shell Mail Server] Failed to initialize Firestore Order Email Watcher:', err.message);
   }
 }
 
 if (require.main === module) {
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`=======================================================`);
-    console.log(`💧 AquaPure Mail Server running on http://0.0.0.0:${PORT}`);
+    console.log(`💧 Water Shell Mail Server running on http://0.0.0.0:${PORT}`);
     console.log(`• Sender Email : ${GMAIL_USER}`);
     console.log(`• Health Check : http://localhost:${PORT}/health`);
     console.log(`• Email API    : http://localhost:${PORT}/api/send-email`);

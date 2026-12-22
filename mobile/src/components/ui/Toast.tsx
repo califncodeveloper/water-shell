@@ -1,5 +1,5 @@
 /**
- * AquaPure — Global Toast Notification Component
+ * Water Shell — Global Toast Notification Component
  * Renders an animated toast pill at the top of the viewport.
  * Listens to useToastStore so it persists across screen navigations.
  */

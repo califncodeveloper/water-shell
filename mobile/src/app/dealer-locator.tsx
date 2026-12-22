@@ -1,5 +1,5 @@
 /**
- * AquaPure / Water Shell — Dealer Locator Route Alias
+ * Water Shell / Water Shell — Dealer Locator Route Alias
  * Route: /dealer-locator
  * Re-exports the DealersScreen with strict role-based access control.
  */

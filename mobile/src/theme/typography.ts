@@ -1,5 +1,5 @@
 /**
- * AquaPure Design System — Typography Tokens
+ * Water Shell Design System — Typography Tokens
  * Source of truth: DESIGN.md §3 Typography
  *
  * Uses clean system sans-serif (platform default).

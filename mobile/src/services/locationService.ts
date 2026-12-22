@@ -1,5 +1,5 @@
 /**
- * AquaPure — Location & Reverse Geocoding Service
+ * Water Shell — Location & Reverse Geocoding Service
  *
  * Handles:
  * - Location permission checks & requests (Android, iOS, Web)

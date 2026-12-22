@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Scheduled stock changes (pure logic, no Firestore).
+ * Water Shell Admin — Scheduled stock changes (pure logic, no Firestore).
  *
  * Schedules live on the product document as `stockSchedules` (pending only).
  * Each schedule is a signed unit delta that becomes effective at `effectiveAt`.

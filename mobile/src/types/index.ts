@@ -1,5 +1,5 @@
 /**
- * AquaPure — Domain Types
+ * Water Shell — Domain Types
  * Source of truth: PRD.md §7 Data Model Baseline
  */
 

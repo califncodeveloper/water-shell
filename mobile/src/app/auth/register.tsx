@@ -1,5 +1,5 @@
 /**
- * AquaPure — Mobile Customer Sign Up Screen
+ * Water Shell — Mobile Customer Sign Up Screen
  * Route: /auth/register
  */
 

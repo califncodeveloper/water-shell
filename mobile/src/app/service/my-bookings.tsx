@@ -1,5 +1,5 @@
 /**
- * AquaPure — My Service Bookings Screen
+ * Water Shell — My Service Bookings Screen
  * Route: /service/my-bookings
  * Displays the list of booked technician visits, appointment status, schedule, and cancellation.
  */

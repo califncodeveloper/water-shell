@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Customers & Dealers Account Management
+ * Water Shell Admin — Customers & Dealers Account Management
  * 100% Live Real-Time Data from Cloud Firestore.
  * Supports dealer approval/rejection workflows, dealer shop details management,
  * geographical coordinate management (GPS lat/long), account activation/deactivation,

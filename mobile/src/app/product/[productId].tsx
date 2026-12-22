@@ -1,5 +1,5 @@
 /**
- * AquaPure — Product Detail Screen alias
+ * Water Shell — Product Detail Screen alias
  * Re-exports from /product/[id]
  */
 

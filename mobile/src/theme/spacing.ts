@@ -1,5 +1,5 @@
 /**
- * AquaPure Design System — Spacing Tokens
+ * Water Shell Design System — Spacing Tokens
  * Source of truth: DESIGN.md §4.1 Spacing Scale
  *
  * 8-point base grid with 4px for tight icon/text gaps.

@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Inventory & Stock Management
+ * Water Shell Admin — Inventory & Stock Management
  * 100% Live Real-Time Data from Cloud Firestore.
  * Allows quick stock quantity adjustments, restock alerts, and status synchronization.
  */

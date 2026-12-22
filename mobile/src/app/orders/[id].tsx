@@ -1,5 +1,5 @@
 /**
- * AquaPure — Order Details & Live Tracking Screen
+ * Water Shell — Order Details & Live Tracking Screen
  * Route: /orders/[id]
  *
  * Implements:

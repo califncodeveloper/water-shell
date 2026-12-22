@@ -1,5 +1,5 @@
 /**
- * AquaPure — Order Details Screen alias
+ * Water Shell — Order Details Screen alias
  * Re-exports from /orders/[id]
  */
 

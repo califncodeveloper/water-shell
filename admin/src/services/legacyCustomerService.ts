@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Legacy customer import (Firestore writes).
+ * Water Shell Admin — Legacy customer import (Firestore writes).
  *
  * - Customers go to `legacy_customers` (never Firebase Auth); id = hash of the normalised phone,
  *   so re-importing the same person updates rather than duplicates, without putting the phone in the id.

@@ -1,5 +1,5 @@
 /**
- * AquaPure — Checkout Store (Zustand)
+ * Water Shell — Checkout Store (Zustand)
  * Dedicated checkout session state management.
  * Keeps checkout items strictly isolated from the general shopping cart when doing "Buy Now"
  * (single product purchase), while supporting cart-based checkouts.

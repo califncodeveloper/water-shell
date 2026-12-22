@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Firebase Configuration
+ * Water Shell Admin — Firebase Configuration
  */
 
 import { initializeApp, getApps, getApp } from 'firebase/app';

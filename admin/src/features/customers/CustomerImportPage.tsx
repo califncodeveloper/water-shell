@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Previous-customer CSV import.
+ * Water Shell Admin — Previous-customer CSV import.
  * Preview + row-level validation before anything is written. Admin-only access is enforced
  * by firestore.rules (legacy_customers / sms_reminders require isTrustedAdmin), not by this route.
  */

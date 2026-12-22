@@ -1,5 +1,5 @@
 /**
- * AquaPure — Loading, Empty, and Error State Components
+ * Water Shell — Loading, Empty, and Error State Components
  * Follows DESIGN.md §1.6 Honest States with dynamic light/dark theming.
  */
 

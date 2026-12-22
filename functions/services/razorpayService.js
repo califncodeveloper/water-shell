@@ -1,5 +1,5 @@
 /**
- * AquaPure Firebase Functions — Razorpay Test Gateway Service
+ * Water Shell Firebase Functions — Razorpay Test Gateway Service
  */
 
 const crypto = require('crypto');
@@ -35,7 +35,7 @@ class RazorpayService {
       currency,
       receipt: receipt.slice(0, 40),
       notes: {
-        platform: 'AquaPure Firebase Functions',
+        platform: 'Water Shell Firebase Functions',
         mode: 'test_mode',
         ...notes,
       },

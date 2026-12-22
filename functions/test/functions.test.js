@@ -1,5 +1,5 @@
 /**
- * AquaPure — Firebase Cloud Functions Unit & Security Tests
+ * Water Shell — Firebase Cloud Functions Unit & Security Tests
  * Native Node.js Test Runner
  */
 

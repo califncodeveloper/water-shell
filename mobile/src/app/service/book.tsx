@@ -1,5 +1,5 @@
 /**
- * AquaPure — Service & Technician Booking Screen
+ * Water Shell — Service & Technician Booking Screen
  * Route: /service/book
  */
 

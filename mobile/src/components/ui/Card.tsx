@@ -1,5 +1,5 @@
 /**
- * AquaPure — Card Component
+ * Water Shell — Card Component
  * Follows DESIGN.md §4.3 Elevation and Borders with dynamic light/dark theming.
  */
 

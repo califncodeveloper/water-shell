@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Login Page
+ * Water Shell Admin — Login Page
  * Protected entry point for admin access.
  */
 

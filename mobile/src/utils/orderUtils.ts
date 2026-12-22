@@ -1,5 +1,5 @@
 /**
- * AquaPure — Order Formatting and Status Utilities
+ * Water Shell — Order Formatting and Status Utilities
  */
 
 import { Order, OrderStatus } from '@/types';

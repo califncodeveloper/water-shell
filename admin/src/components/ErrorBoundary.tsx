@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — React Error Boundary
+ * Water Shell Admin — React Error Boundary
  * Catches runtime errors in route components and provides a graceful recovery UI.
  */
 

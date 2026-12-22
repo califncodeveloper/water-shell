@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Legacy customer CSV parsing & validation (pure, no Firestore).
+ * Water Shell Admin — Legacy customer CSV parsing & validation (pure, no Firestore).
  *
  * Error messages name the row and column only; they never echo cell values (PII).
  */

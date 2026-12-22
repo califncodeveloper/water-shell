@@ -1,5 +1,5 @@
 /**
- * AquaPure — Customer & Dealer Orders Screen
+ * Water Shell — Customer & Dealer Orders Screen
  * Route: /(tabs)/orders
  *
  * Implements:
@@ -350,7 +350,7 @@ export default function OrdersScreen() {
                 <EmptyState
                   icon="🛍️"
                   title="No Orders Yet"
-                  description="You haven't placed any orders with AquaPure yet. Explore our water purifiers and spare filters!"
+                  description="You haven't placed any orders with Water Shell yet. Explore our water purifiers and spare filters!"
                   actionLabel="Start Shopping"
                   onAction={() => router.push('/(tabs)/categories')}
                 />

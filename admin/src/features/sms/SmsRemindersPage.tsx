@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — SMS reminders & delivery log.
+ * Water Shell Admin — SMS reminders & delivery log.
  * Shows real Firestore state only; a message is "sent" only when the backend recorded provider acceptance.
  */
 

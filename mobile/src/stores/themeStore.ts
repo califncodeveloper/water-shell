@@ -1,5 +1,5 @@
 /**
- * AquaPure — Theme Store (Zustand)
+ * Water Shell — Theme Store (Zustand)
  * Manages theme mode (system, light, dark), listens to OS appearance changes,
  * persists user preference in AsyncStorage, and keeps theme colors in sync.
  */

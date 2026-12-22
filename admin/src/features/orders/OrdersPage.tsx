@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Order Fulfillment & Tracking Management
+ * Water Shell Admin — Order Fulfillment & Tracking Management
  * 100% Live Real-Time Data from Cloud Firestore.
  * Real-time synchronization, payment tracking, live status pipelines, zero mock data.
  */

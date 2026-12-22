@@ -1,5 +1,5 @@
 /**
- * AquaPure — Firebase Cloud Functions Backend for Razorpay Test Mode
+ * Water Shell — Firebase Cloud Functions Backend for Razorpay Test Mode
  *
  * Implements:
  * 1. createRazorpayOrder (onCall & HTTPS)
@@ -149,15 +149,15 @@ async function sendTransactionalEmail({
 
   if (isWholesale) {
     if (isDelivered) {
-      subject = `Wholesale Order #${orderId} Delivered & Received — AquaPure Dealer Network`;
+      subject = `Wholesale Order #${orderId} Delivered & Received — Water Shell Dealer Network`;
       textMessage = `═══════════════════════════════════════════════════════════
-        🏢 AQUAPURE B2B WHOLESALE DEALER NETWORK
+        🏢 WATER SHELL B2B WHOLESALE DEALER NETWORK
           Authorized Dealer Consignment Receipt
 ═══════════════════════════════════════════════════════════
 
 Hello ${toName} (Authorized Dealer),
 
-Your AquaPure wholesale consignment under Order #${orderId} has been 
+Your Water Shell wholesale consignment under Order #${orderId} has been 
 successfully delivered to your registered facility and confirmed received!
 
 ───────────────────────────────────────────────────────────
@@ -176,9 +176,9 @@ successfully delivered to your registered facility and confirmed received!
 📋 DEALERSHIP INVENTORY & STOCK LEDGER
 ───────────────────────────────────────────────────────────
 Please verify physical package seals and update your dealership stock ledger.
-For bulk restocking or warranty claims: dealers@aquapure.com | 1800-AQUAPURE-B2B
+For bulk restocking or warranty claims: support@watershell.in | +91 88255 41297
 ═══════════════════════════════════════════════════════════
-           AquaPure Commercial Wholesale Division
+           Water Shell Commercial Wholesale Division
 ═══════════════════════════════════════════════════════════`;
 
       htmlMessage = `<!DOCTYPE html>
@@ -187,7 +187,7 @@ For bulk restocking or warranty claims: dealers@aquapure.com | 1800-AQUAPURE-B2B
 <body style="margin:0;padding:20px;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #CBD5E1;box-shadow:0 4px 14px rgba(0,0,0,0.06);">
     <div style="background:linear-gradient(135deg, #1E293B 0%, #0F172A 100%);padding:28px 24px;text-align:center;color:#FFFFFF;border-bottom:3px solid #10B981;">
-      <h1 style="margin:0;font-size:22px;letter-spacing:1px;">🏢 AQUAPURE B2B WHOLESALE</h1>
+      <h1 style="margin:0;font-size:22px;letter-spacing:1px;">🏢 WATER SHELL B2B WHOLESALE</h1>
       <p style="margin:4px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#6EE7B7;">Consignment Delivered &amp; Received</p>
     </div>
     <div style="padding:24px;">
@@ -207,22 +207,22 @@ For bulk restocking or warranty claims: dealers@aquapure.com | 1800-AQUAPURE-B2B
       </div>
     </div>
     <div style="background:#0F172A;padding:20px;text-align:center;color:#94A3B8;font-size:12px;">
-      AquaPure B2B Distribution Systems • Dealer Desk: dealers@aquapure.com | 1800-AQUAPURE-B2B
+      Water Shell B2B Distribution Systems • Dealer Desk: support@watershell.in | +91 88255 41297
     </div>
   </div>
 </body>
 </html>`;
     } else {
-      subject = `Wholesale Order #${orderId} Placed Successfully — AquaPure Dealer Network`;
+      subject = `Wholesale Order #${orderId} Placed Successfully — Water Shell Dealer Network`;
       textMessage = `═══════════════════════════════════════════════════════════
-        🏢 AQUAPURE B2B WHOLESALE DEALER NETWORK
+        🏢 WATER SHELL B2B WHOLESALE DEALER NETWORK
          Authorized Wholesale Dealer Order Confirmation
 ═══════════════════════════════════════════════════════════
 
 Hello ${toName} (Authorized Dealer),
 
 Your wholesale order #${orderId} has been successfully created and 
-confirmed in the AquaPure B2B Distribution System.
+confirmed in the Water Shell B2B Distribution System.
 
 ───────────────────────────────────────────────────────────
 📦 WHOLESALE ORDER DETAILS
@@ -259,7 +259,7 @@ Registered Email  : ${toEmail}
 Your bulk consignment is being staged at the primary regional warehouse.
 Commercial B2B tax invoice is generated with GST input credit.
 ═══════════════════════════════════════════════════════════
-           AquaPure Commercial Wholesale Division
+           Water Shell Commercial Wholesale Division
 ═══════════════════════════════════════════════════════════`;
 
       htmlMessage = `<!DOCTYPE html>
@@ -268,7 +268,7 @@ Commercial B2B tax invoice is generated with GST input credit.
 <body style="margin:0;padding:20px;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #CBD5E1;box-shadow:0 4px 14px rgba(0,0,0,0.06);">
     <div style="background:linear-gradient(135deg, #1E293B 0%, #0F172A 100%);padding:28px 24px;text-align:center;color:#FFFFFF;border-bottom:3px solid #38BDF8;">
-      <h1 style="margin:0;font-size:22px;letter-spacing:1px;">🏢 AQUAPURE B2B WHOLESALE</h1>
+      <h1 style="margin:0;font-size:22px;letter-spacing:1px;">🏢 WATER SHELL B2B WHOLESALE</h1>
       <p style="margin:4px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#94A3B8;">Authorized Dealer Order Confirmation</p>
     </div>
     <div style="padding:24px;">
@@ -290,7 +290,7 @@ Commercial B2B tax invoice is generated with GST input credit.
       </div>
     </div>
     <div style="background:#0F172A;padding:20px;text-align:center;color:#94A3B8;font-size:12px;">
-      AquaPure B2B Distribution Systems • Dealer Desk: dealers@aquapure.com | 1800-AQUAPURE-B2B
+      Water Shell B2B Distribution Systems • Dealer Desk: support@watershell.in | +91 88255 41297
     </div>
   </div>
 </body>
@@ -299,15 +299,15 @@ Commercial B2B tax invoice is generated with GST input credit.
   } else {
     // Regular Customer
     if (isDelivered) {
-      subject = `Order #${orderId} Delivered & Received — AquaPure`;
+      subject = `Order #${orderId} Delivered & Received — Water Shell`;
       textMessage = `═══════════════════════════════════════════════════════════
-                 💧 AQUAPURE WATER PURIFIERS
+                 💧 WATER SHELL WATER PURIFIERS
                Pure & Healthy Water Guaranteed
 ═══════════════════════════════════════════════════════════
 
 Hello ${toName},
 
-Your AquaPure order #${orderId} has been successfully 
+Your Water Shell order #${orderId} has been successfully 
 delivered and confirmed received!
 
 ───────────────────────────────────────────────────────────
@@ -318,20 +318,20 @@ delivered and confirmed received!
 • Delivered To    : ${deliveryAddress}
 • Total Amount    : ₹${formattedTotal}
 • Payment Status  : ${formatDeliveredPaymentStatusText(paymentStatus, paymentMethod)}
-• Items           : ${itemsSummaryText || 'AquaPure Purifier Package'}
+• Items           : ${itemsSummaryText || 'Water Shell Purifier Package'}
 
 ───────────────────────────────────────────────────────────
 🛠️ FREE CERTIFIED INSTALLATION & SUPPORT
 ───────────────────────────────────────────────────────────
 Need installation, filter check, or TDS calibration? 
-You can book a certified AquaPure technician directly from 
-the AquaPure mobile app at no additional cost.
+You can book a certified Water Shell technician directly from 
+the Water Shell mobile app at no additional cost.
 
 Questions or assistance? 
-Email: support@aquapure.com | Helpline: 1800-AQUAPURE
+Email: support@watershell.in | Helpline: +91 88255 41297
 ═══════════════════════════════════════════════════════════
                  Drink Pure, Stay Healthy!
-                     Team AquaPure
+                     Team Water Shell
 ═══════════════════════════════════════════════════════════`;
 
       htmlMessage = `<!DOCTYPE html>
@@ -340,12 +340,12 @@ Email: support@aquapure.com | Helpline: 1800-AQUAPURE
 <body style="margin:0;padding:20px;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #E2E8F0;box-shadow:0 4px 12px rgba(0,0,0,0.05);">
     <div style="background:linear-gradient(135deg, #059669,#047857);padding:28px 24px;text-align:center;color:#FFFFFF;">
-      <h1 style="margin:0;font-size:24px;letter-spacing:1px;">💧 AQUAPURE</h1>
+      <h1 style="margin:0;font-size:24px;letter-spacing:1px;">💧 WATER SHELL</h1>
       <p style="margin:4px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#A7F3D0;">Delivered &amp; Received</p>
     </div>
     <div style="padding:24px;">
       <h2 style="color:#065F46;margin-top:0;">✓ Order Delivered &amp; Received</h2>
-      <p style="color:#334155;line-height:1.6;">Hello <strong>${toName}</strong>,<br>Your AquaPure order has arrived safely!</p>
+      <p style="color:#334155;line-height:1.6;">Hello <strong>${toName}</strong>,<br>Your Water Shell order has arrived safely!</p>
       <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;margin:16px 0;">
         <p style="margin:4px 0;font-size:14px;"><strong>Order ID:</strong> #${orderId}</p>
         <p style="margin:4px 0;font-size:14px;"><strong>Delivered Date &amp; Time:</strong> ${deliveryDateTime}</p>
@@ -356,25 +356,25 @@ Email: support@aquapure.com | Helpline: 1800-AQUAPURE
       </div>
       <div style="background:#EFF6FF;border-left:4px solid #0284C7;padding:12px 16px;border-radius:4px;margin-top:16px;">
         <strong style="color:#1E40AF;">🛠️ Free Certified Installation Included</strong>
-        <p style="margin:4px 0 0;font-size:13px;color:#3B82F6;">You can schedule your complimentary technician setup anytime via the AquaPure app.</p>
+        <p style="margin:4px 0 0;font-size:13px;color:#3B82F6;">You can schedule your complimentary technician setup anytime via the Water Shell app.</p>
       </div>
     </div>
     <div style="background:#0F172A;padding:20px;text-align:center;color:#94A3B8;font-size:12px;">
-      AquaPure Technologies • Support: support@aquapure.com | 1800-AQUAPURE
+      Water Shell Technologies • Support: support@watershell.in | +91 88255 41297
     </div>
   </div>
 </body>
 </html>`;
     } else {
-      subject = `Order #${orderId} Placed Successfully — AquaPure`;
+      subject = `Order #${orderId} Placed Successfully — Water Shell`;
       textMessage = `═══════════════════════════════════════════════════════════
-                 💧 AQUAPURE WATER PURIFIERS
+                 💧 WATER SHELL WATER PURIFIERS
                Pure & Healthy Water Guaranteed
 ═══════════════════════════════════════════════════════════
 
 Hello ${toName},
 
-Thank you for choosing AquaPure! Your order has been placed 
+Thank you for choosing Water Shell! Your order has been placed 
 and confirmed. Below are your complete order details.
 
 ───────────────────────────────────────────────────────────
@@ -389,7 +389,7 @@ and confirmed. Below are your complete order details.
 ───────────────────────────────────────────────────────────
 🛒 ORDERED ITEMS
 ───────────────────────────────────────────────────────────
-• ${itemsSummaryText || 'AquaPure Purifier & Accessories'}
+• ${itemsSummaryText || 'Water Shell Purifier & Accessories'}
 
 ───────────────────────────────────────────────────────────
 💳 BILLING BREAKDOWN
@@ -410,13 +410,13 @@ Email     : ${toEmail}
 🛠️ FREE CERTIFIED INSTALLATION INCLUDED
 ───────────────────────────────────────────────────────────
 Your purchase includes complimentary home installation by 
-certified AquaPure technicians. You can schedule your preferred
-installation date anytime directly in the AquaPure mobile app.
+certified Water Shell technicians. You can schedule your preferred
+installation date anytime directly in the Water Shell mobile app.
 
-Need help? Email support@aquapure.com or call 1800-AQUAPURE.
+Need help? Email support@watershell.in or call +91 88255 41297.
 ═══════════════════════════════════════════════════════════
                  Drink Pure, Stay Healthy!
-                     Team AquaPure
+                     Team Water Shell
 ═══════════════════════════════════════════════════════════`;
 
       htmlMessage = `<!DOCTYPE html>
@@ -425,12 +425,12 @@ Need help? Email support@aquapure.com or call 1800-AQUAPURE.
 <body style="margin:0;padding:20px;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border-radius:12px;overflow:hidden;border:1px solid #E2E8F0;box-shadow:0 4px 12px rgba(0,0,0,0.05);">
     <div style="background:linear-gradient(135deg, #0284C7,#0369A1);padding:28px 24px;text-align:center;color:#FFFFFF;">
-      <h1 style="margin:0;font-size:24px;letter-spacing:1px;">💧 AQUAPURE</h1>
+      <h1 style="margin:0;font-size:24px;letter-spacing:1px;">💧 WATER SHELL</h1>
       <p style="margin:4px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:2px;color:#BAE6FD;">Pure &amp; Healthy Water Guaranteed</p>
     </div>
     <div style="padding:24px;">
       <h2 style="color:#0369A1;margin-top:0;">✓ Order Placed &amp; Confirmed</h2>
-      <p style="color:#334155;line-height:1.6;">Hello <strong>${toName}</strong>,<br>Thank you for choosing AquaPure! We have received your order.</p>
+      <p style="color:#334155;line-height:1.6;">Hello <strong>${toName}</strong>,<br>Thank you for choosing Water Shell! We have received your order.</p>
       <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:16px;margin:16px 0;">
         <p style="margin:4px 0;font-size:14px;"><strong>Order ID:</strong> #${orderId}</p>
         <p style="margin:4px 0;font-size:14px;"><strong>Order Date:</strong> ${orderDate}</p>
@@ -443,11 +443,11 @@ Need help? Email support@aquapure.com or call 1800-AQUAPURE.
       </div>
       <div style="background:#EFF6FF;border-left:4px solid #0284C7;padding:12px 16px;border-radius:4px;margin-top:16px;">
         <strong style="color:#1E40AF;">🛠️ Free Certified Installation Included</strong>
-        <p style="margin:4px 0 0;font-size:13px;color:#3B82F6;">You can schedule your complimentary technician setup anytime via the AquaPure app.</p>
+        <p style="margin:4px 0 0;font-size:13px;color:#3B82F6;">You can schedule your complimentary technician setup anytime via the Water Shell app.</p>
       </div>
     </div>
     <div style="background:#0F172A;padding:20px;text-align:center;color:#94A3B8;font-size:12px;">
-      AquaPure Technologies • Support: support@aquapure.com | 1800-AQUAPURE
+      Water Shell Technologies • Support: support@watershell.in | +91 88255 41297
     </div>
   </div>
 </body>
@@ -459,7 +459,7 @@ Need help? Email support@aquapure.com or call 1800-AQUAPURE.
   if (mailTransporter) {
     try {
       const info = await mailTransporter.sendMail({
-        from: `"AquaPure Water Purifiers" <${GMAIL_USER}>`,
+        from: `"Water Shell Water Purifiers" <${GMAIL_USER}>`,
         to: toEmail,
         replyTo: GMAIL_USER,
         subject,
@@ -657,7 +657,7 @@ exports.createRazorpayOrder = onCall({ cors: true }, async (request) => {
           currency: pricing.currency,
           receipt,
           notes: {
-            platform: 'AquaPure Firebase Functions',
+            platform: 'Water Shell Firebase Functions',
             customerId,
             customerName: shippingAddress.fullName || '',
           },

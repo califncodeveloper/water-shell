@@ -1,5 +1,5 @@
 /**
- * AquaPure — useTheme Hook & useThemedStyles Utility
+ * Water Shell — useTheme Hook & useThemedStyles Utility
  * Provides active theme tokens, current mode, and setter function for theme switching,
  * plus a memoized stylesheet factory for instant dynamic theme re-rendering.
  */

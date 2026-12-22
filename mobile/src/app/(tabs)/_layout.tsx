@@ -1,5 +1,5 @@
 /**
- * AquaPure — Tab Layout
+ * Water Shell — Tab Layout
  * Bottom navigation: Home, Categories, Cart, Orders, Profile
  * Follows DESIGN.md §6.1 Global Mobile Navigation with dynamic light/dark theming.
  */

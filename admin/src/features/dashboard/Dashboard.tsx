@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Dashboard Page
+ * Water Shell Admin — Dashboard Page
  * 100% Live Real-Time Data from Cloud Firestore.
  * No dummy, mock or hardcoded business metrics.
  */

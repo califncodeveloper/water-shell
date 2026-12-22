@@ -1,5 +1,5 @@
 /**
- * AquaPure — Cart Store (Zustand)
+ * Water Shell — Cart Store (Zustand)
  * Supports customer pricing and dealer wholesale pricing,
  * cart item management, persistent storage via AsyncStorage,
  * stock limit validation, and subtotal/total calculations.

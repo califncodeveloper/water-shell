@@ -1,5 +1,5 @@
 /**
- * AquaPure Design System — Barrel Export
+ * Water Shell Design System — Barrel Export
  * Import all tokens and theme utilities from '@/theme'.
  */
 

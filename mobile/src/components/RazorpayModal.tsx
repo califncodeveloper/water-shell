@@ -1,5 +1,5 @@
 /**
- * AquaPure — Official-Style Razorpay Test Mode Checkout Modal
+ * Water Shell — Official-Style Razorpay Test Mode Checkout Modal
  *
  * Implements the Razorpay Test Gateway UI for universal mobile and web experiences:
  * - Test Mode watermark and clear non-production indicators
@@ -120,7 +120,7 @@ export function RazorpayModal({
                 <Ionicons name="water" size={18} color={colors.white} />
               </View>
               <View>
-                <Text style={styles.brandTitle}>AquaPure</Text>
+                <Text style={styles.brandTitle}>Water Shell</Text>
                 <Text style={styles.gatewaySubtitle}>Razorpay Checkout</Text>
               </View>
             </View>
@@ -269,7 +269,7 @@ export function RazorpayModal({
                       <View style={styles.cardMetaRow}>
                         <View>
                           <Text style={styles.cardMetaLabel}>CARD HOLDER</Text>
-                          <Text style={styles.cardMetaValue}>{customerName || 'AquaPure Customer'}</Text>
+                          <Text style={styles.cardMetaValue}>{customerName || 'Water Shell Customer'}</Text>
                         </View>
                         <View>
                           <Text style={styles.cardMetaLabel}>EXPIRES</Text>

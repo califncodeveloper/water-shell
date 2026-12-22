@@ -1,5 +1,5 @@
 /**
- * AquaPure — UI Component Barrel Export
+ * Water Shell — UI Component Barrel Export
  */
 
 export { Button } from './Button';

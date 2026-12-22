@@ -1,5 +1,5 @@
 /**
- * AquaPure — Product Card Component
+ * Water Shell — Product Card Component
  * Conforms to DESIGN.md §5 Reusable Component Library & §5.4 Product Card
  * Fully dynamic light and dark mode styling.
  */

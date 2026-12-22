@@ -1,5 +1,5 @@
 /**
- * AquaPure — Shopping Cart Screen
+ * Water Shell — Shopping Cart Screen
  * Route: /(tabs)/cart
  *
  * Implements:
@@ -653,7 +653,7 @@ export default function CartScreen() {
             <View style={styles.trustBanner}>
               <View style={styles.trustItem}>
                 <Ionicons name="shield-checkmark" size={18} color={colors.primary} />
-                <Text style={styles.trustText}>100% Genuine AquaPure Products</Text>
+                <Text style={styles.trustText}>100% Genuine Water Shell Products</Text>
               </View>
               <View style={styles.trustItem}>
                 <Ionicons name="time-outline" size={18} color={colors.primary} />

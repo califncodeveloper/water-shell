@@ -1,5 +1,5 @@
 /**
- * AquaPure — Order Confirmation Screen
+ * Water Shell — Order Confirmation Screen
  * Route: /checkout/success
  */
 

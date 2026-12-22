@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Auth Context
+ * Water Shell Admin — Auth Context
  * Provides Firebase Authentication state for the admin panel.
  * Checks user role === 'admin' from Firestore users collection
  * or designated admin email accounts.

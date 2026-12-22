@@ -1,5 +1,5 @@
 /**
- * AquaPure — Account / Profile Screen
+ * Water Shell — Account / Profile Screen
  * Route: /(tabs)/profile
  * Full integration with user roles (Customer, Dealer, Admin), profile editing,
  * auth lifecycle, and dynamic Dark/Light/System theme customization.

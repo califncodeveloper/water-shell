@@ -1,5 +1,5 @@
 /**
- * AquaPure — Root Layout
+ * Water Shell — Root Layout
  * Sets up the Stack navigator for the app with proper theming,
  * initializes push notifications permissions & channels,
  * and handles deep linking to order details when notifications are tapped.

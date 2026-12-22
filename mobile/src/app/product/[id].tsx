@@ -1,5 +1,5 @@
 /**
- * AquaPure — Product Detail Screen
+ * Water Shell — Product Detail Screen
  * Route: /product/[id]
  *
  * Implements:

@@ -1,5 +1,5 @@
 /**
- * AquaPure / Water Shell — Authorized Dealer Locator Screen
+ * Water Shell / Water Shell — Authorized Dealer Locator Screen
  * Route: /dealers
  *
  * Role-Based Access Control:

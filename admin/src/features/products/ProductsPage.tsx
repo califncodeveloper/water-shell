@@ -1,5 +1,5 @@
 /**
- * AquaPure Admin — Product Catalog Management
+ * Water Shell Admin — Product Catalog Management
  * 100% Live Real-Time Data from Cloud Firestore.
  * Supports Full CRUD: Add, Edit, Delete, Stock Update, Active/Inactive Toggle.
  */
