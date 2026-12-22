@@ -115,6 +115,7 @@ export function AppContent() {
             path="/warranty"
             element={<LegalPage type="delivery" />}
           />
+          <Route path="/delete-account" element={<LegalPage type="delete-account" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

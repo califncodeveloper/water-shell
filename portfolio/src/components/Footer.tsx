@@ -275,6 +275,10 @@ export const Footer: React.FC<FooterProps> = ({
             >
               Delivery & Warranty Policy
             </Link>
+            <span>•</span>
+            <Link to="/delete-account" className="hover:text-white transition-colors underline-offset-4 hover:underline">
+              Delete Account
+            </Link>
             <button
               onClick={() => onOpenLegalModal('delivery')}
               className="text-[10px] text-slate-400 hover:text-brand-orange transition-colors cursor-pointer"

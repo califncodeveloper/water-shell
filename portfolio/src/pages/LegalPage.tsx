@@ -4,7 +4,7 @@ import { ShieldCheck, FileText, Truck, ArrowLeft } from 'lucide-react';
 import { fadeInUp, staggerContainer } from '../utils/animations';
 import { Link, useNavigate } from 'react-router-dom';
 
-export type PolicyType = 'privacy' | 'terms' | 'delivery';
+export type PolicyType = 'privacy' | 'terms' | 'delivery' | 'delete-account';
 
 interface LegalPageProps {
   type: PolicyType;
@@ -39,6 +39,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ type }) => {
               <div className="p-2.5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
                 {type === 'privacy' && <ShieldCheck className="w-6 h-6 text-brand-green" />}
                 {type === 'terms' && <FileText className="w-6 h-6 text-brand-navy" />}
+                {type === 'delete-account' && <ShieldCheck className="w-6 h-6 text-brand-green" />}
                 {type === 'delivery' && <Truck className="w-6 h-6 text-brand-orange" />}
               </div>
               <div>
@@ -46,6 +47,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ type }) => {
                   {type === 'privacy' && 'Privacy Policy'}
                   {type === 'terms' && 'Terms & Conditions'}
                   {type === 'delivery' && 'Delivery, Fulfillment & Warranty Policy'}
+                  {type === 'delete-account' && 'Delete Your Account'}
                 </h1>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Official Legal Document • Effective January 2026
@@ -76,10 +78,29 @@ export const LegalPage: React.FC<LegalPageProps> = ({ type }) => {
                 <p>
                   We use Google Firebase cloud infrastructure with strict Firestore Security Rules. We do not sell, rent, or lease customer data to third-party advertisers.
                 </p>
-                <h2 className="font-extrabold text-brand-navy text-base pt-2">4. Contact</h2>
+                <h2 className="font-extrabold text-brand-navy text-base pt-2">4. Location and Messages</h2>
+                <p>
+                  If you allow it, the app uses your device location to fill in your delivery address. Your phone number and email are used to send order, service and reminder messages.
+                </p>
+                <h2 className="font-extrabold text-brand-navy text-base pt-2">5. Deleting Your Account</h2>
+                <p>
+                  You can delete your account in the app or as described on our <Link to="/delete-account" className="underline">account deletion page</Link>.
+                </p>
+                <h2 className="font-extrabold text-brand-navy text-base pt-2">6. Contact</h2>
                 <p>
                   For privacy inquiries or account data deletion requests, contact our primary helpline desk at +91 88255 41297 or email support@watershell.in.
                 </p>
+              </>
+            )}
+
+            {type === 'delete-account' && (
+              <>
+                <h2 className="font-extrabold text-brand-navy text-base pt-2">In the Water Shell app</h2>
+                <p>Sign in, open the Account tab, tap &quot;Delete Account&quot; and confirm with your password.</p>
+                <h2 className="font-extrabold text-brand-navy text-base pt-2">Without the app</h2>
+                <p>Call +91 88255 41297 or email support@watershell.in from your registered email address.</p>
+                <h2 className="font-extrabold text-brand-navy text-base pt-2">What is deleted and what is kept</h2>
+                <p>Your login and profile, including saved addresses, are deleted. Past orders and service records, including the delivery details on them, are kept for business records.</p>
               </>
             )}
 
