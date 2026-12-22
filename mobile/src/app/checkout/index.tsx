@@ -11,7 +11,7 @@
  * 2. Delivery & Payment Screen (Step 2):
  *    - Auto-location reverse-geocoding via LocationService.
  *    - Saved address selection and validation.
- *    - Payment method radio cards: Razorpay (Test Mode) & Cash on Delivery.
+ *    - Payment method radio cards: Cash on Delivery (online payment hidden for now).
  *    - Compact item review banner with quick "Edit" jump back to Step 1.
  * 3. Cart Separation & Isolation:
  *    - Powered by `useCheckoutStore`.
@@ -90,12 +90,7 @@ const PAYMENT_OPTIONS: {
   description: string;
   icon: keyof typeof Ionicons.glyphMap;
 }[] = [
-  {
-    key: 'razorpay',
-    title: 'Razorpay (Test Mode)',
-    description: 'UPI, Debit/Credit Card, NetBanking & Wallets',
-    icon: 'card-outline',
-  },
+  // Online payment is hidden until Razorpay is live with server-side verification.
   {
     key: 'cod',
     title: 'Cash on delivery',
@@ -199,7 +194,7 @@ export default function CheckoutScreen() {
   const [selectedSavedAddressId, setSelectedSavedAddressId] = useState<string | null>(null);
 
   // Payment method
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('razorpay');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [placingOrder, setPlacingOrder] = useState(false);
   const [error, setError] = useState('');
   const [razorpayModalVisible, setRazorpayModalVisible] = useState(false);

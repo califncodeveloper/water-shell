@@ -74,8 +74,9 @@
         "asyncRoutes": false
       },
       "eas": {
-        "projectId": "42cf3428-af59-41ba-8f16-3e5cbbd3b857"
+        "projectId": "6be23e1c-6e1a-4614-9979-b698da6ce252"
       }
-    }
+    },
+    "owner": "kevinjose"
   }
 }
