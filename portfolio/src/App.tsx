@@ -116,6 +116,7 @@ export function AppContent() {
             element={<LegalPage type="delivery" />}
           />
           <Route path="/delete-account" element={<LegalPage type="delete-account" />} />
+          <Route path="/refund-policy" element={<LegalPage type="refund" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

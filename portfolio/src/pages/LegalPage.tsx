@@ -4,7 +4,7 @@ import { ShieldCheck, FileText, Truck, ArrowLeft } from 'lucide-react';
 import { fadeInUp, staggerContainer } from '../utils/animations';
 import { Link, useNavigate } from 'react-router-dom';
 
-export type PolicyType = 'privacy' | 'terms' | 'delivery' | 'delete-account';
+export type PolicyType = 'privacy' | 'terms' | 'delivery' | 'delete-account' | 'refund';
 
 interface LegalPageProps {
   type: PolicyType;
@@ -40,6 +40,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ type }) => {
                 {type === 'privacy' && <ShieldCheck className="w-6 h-6 text-brand-green" />}
                 {type === 'terms' && <FileText className="w-6 h-6 text-brand-navy" />}
                 {type === 'delete-account' && <ShieldCheck className="w-6 h-6 text-brand-green" />}
+                {type === 'refund' && <FileText className="w-6 h-6 text-brand-navy" />}
                 {type === 'delivery' && <Truck className="w-6 h-6 text-brand-orange" />}
               </div>
               <div>
@@ -48,6 +49,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ type }) => {
                   {type === 'terms' && 'Terms & Conditions'}
                   {type === 'delivery' && 'Delivery, Fulfillment & Warranty Policy'}
                   {type === 'delete-account' && 'Delete Your Account'}
+                  {type === 'refund' && 'Cancellation, Replacement & Refund Policy'}
                 </h1>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Official Legal Document • Effective January 2026
@@ -90,6 +92,19 @@ export const LegalPage: React.FC<LegalPageProps> = ({ type }) => {
                 <p>
                   For privacy inquiries or account data deletion requests, contact our primary helpline desk at +91 88255 41297 or email support@watershell.in.
                 </p>
+              </>
+            )}
+
+            {type === 'refund' && (
+              <>
+                <h2 className="font-extrabold text-brand-navy text-base pt-2">1. Cancellation</h2>
+                <p>Orders cannot be cancelled by the customer once placed. If Water Shell cancels an order that has already been paid for, the amount will be refunded.</p>
+                <h2 className="font-extrabold text-brand-navy text-base pt-2">2. Returns and Refunds</h2>
+                <p>We do not accept returns or offer refunds.</p>
+                <h2 className="font-extrabold text-brand-navy text-base pt-2">3. 7-Day Replacement and Warranty</h2>
+                <p>A 7-day replacement is provided by the product brand, subject to the brand&apos;s terms. Manufacturing defects in domestic RO purifiers are covered by the 1-year warranty described in our <Link to="/warranty" className="underline">delivery and warranty policy</Link>.</p>
+                <h2 className="font-extrabold text-brand-navy text-base pt-2">4. Contact</h2>
+                <p>To request a replacement, call +91 88255 41297 or email support@watershell.in.</p>
               </>
             )}
 

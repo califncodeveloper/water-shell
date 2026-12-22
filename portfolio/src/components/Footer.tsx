@@ -276,6 +276,10 @@ export const Footer: React.FC<FooterProps> = ({
               Delivery & Warranty Policy
             </Link>
             <span>•</span>
+            <Link to="/refund-policy" className="hover:text-white transition-colors underline-offset-4 hover:underline">
+              Cancellation & Refunds
+            </Link>
+            <span>•</span>
             <Link to="/delete-account" className="hover:text-white transition-colors underline-offset-4 hover:underline">
               Delete Account
             </Link>

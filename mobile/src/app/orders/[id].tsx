@@ -337,7 +337,7 @@ export default function OrderDetailsScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.cancelledTitle}>Order Cancelled</Text>
                 <Text style={styles.cancelledDesc}>
-                  This order was cancelled. Any processed payment will be refunded to your original payment method within 3–5 business days.
+                  This order was cancelled. If you had already paid, the amount will be refunded.
                 </Text>
               </View>
             </View>
